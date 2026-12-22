@@ -190,14 +190,9 @@ class DesktopAdapter(@JvmField val x: Context) : RecyclerView.Adapter<DesktopAda
                 parsed
             }
         }
-        if (pins.isEmpty()) {
-            E.add(DesktopItem(0, "This PC", null))
-            E.add(DesktopItem(1, "UiInstaller", "UIInstaller"))
-            E.add(DesktopItem(1, "UiBrowser", "UIBrowser"))
-            DesktopDB.c(E)
-        } else {
-            for (pin in pins) E.add(DesktopItem(pin.c(), pin.b(), pin.a()))
-        }
+        // MiDesk starts with a clean desktop: no seeded icons. The stock three (This PC,
+        // UiInstaller, UiBrowser) used to appear whenever the saved list was empty.
+        for (pin in pins) E.add(DesktopItem(pin.c(), pin.b(), pin.a()))
         B()
     }
 
