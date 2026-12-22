@@ -311,6 +311,48 @@ object NativeUiSpec {
         height = 18
         icon-color = "red"
 
+        # --- Rounded window corners ----------------------------------------------
+        # The stock window backgrounds carry their own radius but never clip what is
+        # drawn on top; NativeUiLook rebuilds the background from these rules and turns
+        # on the outline clip, so the title bar and content follow the corner too.
+
+        [[rule]]
+        surface = ["window"]
+        match = ["id:main_view_explorer"]
+        description = "MiDesk: round the file manager's corners and clip its content"
+        background = "#E8E8E8"
+        radius = 16
+
+        [[rule]]
+        surface = ["window"]
+        match = ["id:main_view_settings"]
+        description = "MiDesk: round the Settings window's corners and clip its content"
+        background = "#F3F3F3"
+        radius = 16
+
+        [[rule]]
+        surface = ["window"]
+        match = ["id:main_view"]
+        description = "MiDesk: round the installer window's corners and clip its content"
+        background = "#F3F3F3"
+        border = "#D6D6D6"
+        border-width = 1
+        radius = 16
+
+        [[rule]]
+        surface = ["window"]
+        match = ["id:main_view_br"]
+        description = "MiDesk: round the browser window's corners and clip its content"
+        background = "#E8E8E8"
+        radius = 16
+
+        [[rule]]
+        surface = ["window"]
+        match = ["id:main_view_img"]
+        description = "MiDesk: round the viewer and music windows' corners and clip their content"
+        background = "#F3F3F3"
+        radius = 16
+
         # --- Window geometry -----------------------------------------------------
 
         [[window-rule]]
