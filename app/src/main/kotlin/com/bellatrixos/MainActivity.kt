@@ -636,7 +636,7 @@ class MainActivity : AppCompatActivity(), MainActivityIn, OnVolumeChangeListener
             SharedPrefs.f4755a = context.applicationContext.getSharedPreferences("SettingsPrefs", 0)
         }
         val sharedPreferences = SharedPrefs.f4755a
-        val i3 = sharedPreferences?.getInt("system_color_scheme", 2) ?: 2
+        val i3 = sharedPreferences?.getInt("system_color_scheme", 0) ?: 0
         val string = sharedPreferences?.getString("language_code", "default") ?: "default"
         val i4 = sharedPreferences?.getInt("system_display_orientation", 1) ?: 1
         if (i4 == 1) {

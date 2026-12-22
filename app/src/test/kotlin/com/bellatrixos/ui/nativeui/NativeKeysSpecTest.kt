@@ -6,10 +6,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NativeKeysSpecTest {
-    @Test fun shippedDefaultsBindNothing() {
+    @Test fun shippedDefaultsBindMiDeskShortcuts() {
         val parsed = NativeKeysSpec.parse(NativeKeysSpec.defaults())
         assertEquals(emptyList<String>(), parsed.problems)
-        assertTrue(parsed.bindings.isEmpty())
+        assertTrue(parsed.bindings.any { it.combo == "Super+T" && it.action == "terminal" })
+        assertTrue(parsed.bindings.any { it.combo == "Super+W" && it.action == "close" })
     }
 
     @Test fun readsChordsAndNormalizesTheirSpelling() {

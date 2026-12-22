@@ -1,0 +1,29 @@
+// MiDesk Dock skin for Bellatrix's real taskbar.
+//
+// NativeTaskbarSkin applies the root Box's background and the visible Flex's
+// gap to the native bar. The outer bar is almost fully transparent; the
+// visible rounded Dock pill is painted on taskBarList by look.toml.
+panel "taskbar" {
+  meta { owl: 24; description: "MiDesk Dock skin for the native Bellatrix taskbar" }
+
+  Box {
+    fill: true
+    background: #1C1C1E01
+    radius: 24
+    padding: [8, 4]
+
+    Anchor {
+      fill: true
+
+      // The first visible Flex's gap spaces the native dock buttons. Its text is
+      // hidden so the skin leaves app icons in their own colours.
+      Flex { anchor: bottomStart; gap: 6; visible: true
+        Text { text: ""; visible: false }
+      }
+
+      Flex { anchor: bottomEnd; gap: 8; visible: false
+        Text { text: "▸"; style: small; visible: false }
+      }
+    }
+  }
+}

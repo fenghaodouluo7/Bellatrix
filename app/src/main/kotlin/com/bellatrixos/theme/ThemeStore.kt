@@ -363,23 +363,27 @@ class ThemeStore(
 
     companion object {
         private const val RENDERED_BY = "rendered_by"
-        const val DEFAULT_THEME = "tokyo-night"
+        const val DEFAULT_THEME = "midesk-light"
 
-        /** The shipped palette: these are Bellatrix's built-in colors. */
+        /** The shipped palette: MiDesk Light, a macOS-like light theme. */
         private const val BUILTIN_COLORS =
-            "background = \"#1a1b26\"\n" +
-                "foreground = \"#c0caf5\"\n" +
-                "accent = \"#7aa2f7\"\n" +
-                "muted = \"#414868\"\n" +
-                "dark_foreground = \"#565f89\"\n" +
-                "lighter_background = \"#24283b\"\n" +
-                "red = \"#f7768e\"\n" +
-                "green = \"#9ece6a\"\n" +
-                "yellow = \"#e0af68\"\n" +
-                "blue = \"#7aa2f7\"\n" +
-                "magenta = \"#bb9af7\"\n" +
-                "cyan = \"#7dcfff\"\n" +
-                "mode = \"dark\"\n"
+            "mode = \"light\"\n" +
+                "background = \"#F2F2F7\"\n" +
+                "foreground = \"#1D1D1F\"\n" +
+                "accent = \"#0A84FF\"\n" +
+                "muted = \"#C7C7CC\"\n" +
+                "dark_foreground = \"#6E6E73\"\n" +
+                "light_foreground = \"#F5F5F7\"\n" +
+                "bright_foreground = \"#FFFFFF\"\n" +
+                "lighter_background = \"#FFFFFF\"\n" +
+                "dark_background = \"#E5E5EA\"\n" +
+                "darker_background = \"#D1D1D6\"\n" +
+                "red = \"#FF453A\"\n" +
+                "green = \"#30D158\"\n" +
+                "yellow = \"#FFD60A\"\n" +
+                "blue = \"#0A84FF\"\n" +
+                "magenta = \"#BF5AF2\"\n" +
+                "cyan = \"#32ADE6\"\n"
 
         val changeListeners = CopyOnWriteArraySet<() -> Unit>()
 

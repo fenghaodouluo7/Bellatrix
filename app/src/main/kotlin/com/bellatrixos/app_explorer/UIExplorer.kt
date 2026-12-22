@@ -204,10 +204,10 @@ class UIExplorer : UIFragment(), BackPressHandler {
         c1 = home
         a1 = home
         b1 = home
-        if (N0.c != 0) {
-            WindowSize.d(view, floating, N0)
-            WindowSize.f(floating, title, 1)
-        }
+        // Always let WindowSize apply look.toml's window-rule (including state = "floating")
+        // before the first layout; a window restored as maximized used to skip that rule here.
+        WindowSize.d(view, floating, N0)
+        WindowSize.f(floating, title, 1)
         floating.setOnFocusListener(ExplorerFocusResizeListener(this, view))
     }
 

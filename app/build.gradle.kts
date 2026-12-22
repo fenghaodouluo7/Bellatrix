@@ -53,7 +53,8 @@ android {
     ndkVersion = "30.0.16248370"
 
     defaultConfig {
-        applicationId = "com.bellatrixos"
+        // MiDesk side-by-side test build: a different package id can coexist with Bellatrix 3.4.27.
+        applicationId = "com.bellatrixos.midesk"
         // GeckoView 145 and newer need Android 8.
         minSdk = 26
         targetSdk = 36

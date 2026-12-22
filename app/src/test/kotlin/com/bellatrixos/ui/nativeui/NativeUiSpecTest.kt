@@ -9,8 +9,14 @@ class NativeUiSpecTest {
     @Test fun shippedDefaultsParseWithoutProblems() {
         val parsed = NativeUiSpec.parse(NativeUiSpec.defaults())
         assertEquals(emptyList<String>(), parsed.problems)
-        assertTrue(parsed.spec.rules.isEmpty())
-        assertTrue(parsed.spec.palette.isEmpty())
+        assertTrue(parsed.spec.rules.any { it.matches("taskbar", "taskBar", "RelativeLayout", null) })
+        assertTrue(
+            parsed.spec.rules.any {
+                it.matches("taskbar", "taskBarList", "LinearLayout", null) && it.properties["background"] == "panel"
+            },
+        )
+        assertTrue(parsed.spec.palette.isNotEmpty())
+        assertTrue(parsed.spec.windowRules.any { it.matches("UISettings") })
     }
 
     @Test fun readsRulesAsNativeViewSelectors() {

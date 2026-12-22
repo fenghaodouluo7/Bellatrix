@@ -9,6 +9,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Bel
 
 ## [Unreleased]
 
+### Added
+- MiDesk preset: the shipped native-ui defaults and `taskbar.owl` skin give the real Bellatrix taskbar a centered translucent glass Dock pill around Start and the pinned apps, hide its search pill, restyle the Start Menu as a dark rounded panel, give native windows a dark title bar, and bind Super shortcuts. The outer taskbar remains full-width (nearly transparent); the separate left quick button and tray stay outside the pill. A `UI*` 82% × 80% floating-window rule is included, but the installed 3.4.27 build still opened those windows full-screen, so that geometry is not validated yet. The same files live in `midisk/` so an existing install can apply them without rebuilding.
+
 ## [3.4.27] - 2026-12-19
 
 ### Added

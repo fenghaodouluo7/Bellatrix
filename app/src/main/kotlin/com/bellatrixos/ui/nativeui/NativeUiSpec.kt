@@ -193,42 +193,112 @@ object NativeUiSpec {
 
     fun defaults(): String =
         """
-        # Bellatrix native UI overrides.
+        # MiDesk native UI overrides.
         #
-        # This shipped file is neutral: Bellatrix keeps its stock look until an
-        # agent edits it. Every [[rule]] changes a real View already on screen,
-        # not a replacement screen. README.md lists every surface, selector and
-        # property; examples/ has rules for the taskbar and native Settings.
-        # Guest path: ~/.config/bellatrix/native-ui/look.toml
+        # This preset reads the launcher's real taskbar, Start Menu and window title
+        # bars in place: there is no second home, dock or renderer. taskbar.owl makes
+        # the outer bar nearly transparent; this file paints the visible Dock pill.
         version = 1
 
-        # [palette]
-        # surface = "#CC101418"
-        # border = "#AA00AAA4"
-        # text = "#BDF5EF"
+        [palette]
+        panel = "#B3F2F2F7"
+        panel-strong = "#F2FFFFFF"
+        border = "#33000000"
+        text = "#1D1D1F"
+        muted = "#806E6E73"
+        accent = "#FF0A84FF"
+        red = "#FFFF453A"
+        yellow = "#FFFFD60A"
+        green = "#FF30D158"
 
-        # [[rule]]
-        # surface = ["taskbar"]
-        # match = ["id:taskBar"]
-        # background = "surface"
-        # border = "border"
-        # border-width = 1
-        # radius = 14
-        # padding = [4, 6]
+        # --- Dock ---------------------------------------------------------------
 
-        # [[rule]]
-        # surface = ["settings"]
-        # match = ["class:UISettingsCard"]
-        # background = "#202233"
-        # radius = 8
-        # padding = [6, 8]
+        # The outer bar stays full-width but its skin is nearly transparent. The
+        # centered Start-button-and-app-list row gets the visible rounded glass pill.
+        # The bar's outer size and the hidden search keep the Dock compact.
+        [[rule]]
+        surface = ["taskbar"]
+        match = ["id:taskBar"]
+        description = "MiDesk Dock: hug the pinned apps and float above the bottom edge"
+        width = "wrap"
+        height = 64
+        margin = [0, 0, 0, 10]
 
-        # [[window-rule]]
-        # match = ["UIMusic", "UIPhotos"]
-        # gaps = 12
-        # width = "70%"
-        # height = "80%"
-        # state = "floating"
+        [[rule]]
+        surface = ["taskbar"]
+        match = ["id:taskBarList"]
+        description = "MiDesk Dock: a rounded glass pill around Start and the pinned apps"
+        background = "panel"
+        border = "border"
+        border-width = 1
+        radius = 22
+        padding = [8, 4]
+
+        [[rule]]
+        surface = ["taskbar"]
+        match = ["id:taskbar_search_box", "id:taskbar_search_icon_n_label", "id:taskbar_search_icon"]
+        description = "The Start Menu has Spotlight-style search; keep the Dock visually clean"
+        visibility = "gone"
+
+        # --- Start menu ----------------------------------------------------------
+
+        [[rule]]
+        surface = ["start-menu"]
+        match = ["id:startMenuBg"]
+        description = "MiDesk Spotlight-like Start Menu panel"
+        background = "panel-strong"
+        border = "border"
+        border-width = 1
+        radius = 20
+
+        [[rule]]
+        surface = ["start-menu"]
+        match = ["id:startMenuSearch"]
+        description = "Search field inside the MiDesk Spotlight panel"
+        background = "#E8E8ED"
+        radius = 14
+        padding = [12, 8, 12, 8]
+        text-color = "text"
+        hint-color = "muted"
+
+        # --- Window chrome -------------------------------------------------------
+
+        [[rule]]
+        surface = ["window"]
+        match = ["id:title_bar"]
+        description = "Glass title bar for every native Bellatrix window"
+        background = "panel-strong"
+        height = 40
+
+        [[rule]]
+        surface = ["window"]
+        match = ["id:title"]
+        text-color = "text"
+
+        [[rule]]
+        surface = ["window"]
+        match = ["id:btn_minimize"]
+        icon-color = "yellow"
+
+        [[rule]]
+        surface = ["window"]
+        match = ["id:btn_resize"]
+        icon-color = "green"
+
+        [[rule]]
+        surface = ["window"]
+        match = ["id:btn_close"]
+        icon-color = "red"
+
+        # --- Window geometry -----------------------------------------------------
+
+        [[window-rule]]
+        match = ["UI*"]
+        description = "MiDesk opens native windows floating with room to breathe"
+        gaps = 16
+        width = "82%"
+        height = "80%"
+        state = "floating"
         """.trimIndent() + "\n"
 
     fun parse(text: String): Parsed {

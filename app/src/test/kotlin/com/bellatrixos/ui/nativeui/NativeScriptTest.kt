@@ -1,16 +1,15 @@
 package com.bellatrixos.ui.nativeui
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NativeScriptTest {
-    @Test fun shippedScriptCompilesAndIsNeutral() {
+    @Test fun shippedScriptCompilesAndPinsTheMiDeskDock() {
         val source = NativeScript.defaults()
         assertEquals(emptyList<String>(), NativeScript.check(source))
-        assertFalse(source.lines().any { it.trimStart().startsWith("nativeui:") })
+        assertTrue(source.contains("nativeui:taskbar(\"pin\""))
     }
 
     @Test fun brokenScriptIsReportedWithoutThrowing() {

@@ -1,0 +1,30 @@
+# MiDesk global keys. They are caught on Bellatrix home and in its windows.
+version = 1
+
+[[keybind]]
+combo = "Super+T"
+action = "terminal"
+
+[[keybind]]
+combo = "Super+Shift+F"
+action = "files"
+
+[[keybind]]
+combo = "Super+Shift+S"
+action = "settings"
+
+[[keybind]]
+combo = "Super+Shift+A"
+action = "coding-agents"
+
+[[keybind]]
+combo = "Super+Shift+V"
+action = "voice"
+
+[[keybind]]
+combo = "Super+Shift+L"
+action = "linux-settings"
+
+[[keybind]]
+combo = "Super+W"
+action = "close"

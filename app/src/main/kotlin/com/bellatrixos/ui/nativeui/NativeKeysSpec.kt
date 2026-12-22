@@ -42,18 +42,36 @@ object NativeKeysSpec {
 
     fun defaults(): String =
         """
-        # Bellatrix global keys.
-        #
-        # A chord belongs to the launcher on home and in Bellatrix windows;
-        # a bare key is left alone so typing never triggers an action.
-        # Guest path: ~/.config/bellatrix/native-ui/keys.toml
+        # MiDesk global keys. They are caught on Bellatrix home and in its windows.
         version = 1
 
-        # [[keybind]]
-        # combo = "Super+T"
-        # action = "terminal"
+        [[keybind]]
+        combo = "Super+T"
+        action = "terminal"
 
-        # Actions: ${ACTIONS.joinToString(", ")}
+        [[keybind]]
+        combo = "Super+Shift+F"
+        action = "files"
+
+        [[keybind]]
+        combo = "Super+Shift+S"
+        action = "settings"
+
+        [[keybind]]
+        combo = "Super+Shift+A"
+        action = "coding-agents"
+
+        [[keybind]]
+        combo = "Super+Shift+V"
+        action = "voice"
+
+        [[keybind]]
+        combo = "Super+Shift+L"
+        action = "linux-settings"
+
+        [[keybind]]
+        combo = "Super+W"
+        action = "close"
         """.trimIndent() + "\n"
 
     fun parse(text: String): Parsed {

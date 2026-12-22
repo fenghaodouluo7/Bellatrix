@@ -50,7 +50,7 @@ class l(colors: UIColors, mode: Int) : Runnable {
                     colors.w0?.startAnimation(colors.u0)
 
                     colors.B0?.setArray(R.array.settings_colors_current_scheme)
-                    colors.B0?.setSelection(prefs.getInt("system_color_scheme", 2))
+                    colors.B0?.setSelection(prefs.getInt("system_color_scheme", 0))
                     colors.B0?.setItemSelectListener(n(3))
 
                     colors.C0?.setSwitchChecked(blur)

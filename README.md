@@ -92,8 +92,9 @@ dialog — and change its size, padding, background, border, text, icon or visib
 runs inside Bellatrix's one `App.runtime` and hooks clicks, long-presses and gestures, edits native
 adapter data, pins taskbar apps, opens the existing Settings page and changes window decorations.
 Both files are watched while the launcher runs, so a save reaches the views already on screen within a
-second; `errors.txt` beside them reports anything ignored. The shipped files are neutral templates,
-and `examples/` holds active taskbar and Settings scripts. `README.md` in that directory is the selector,
+second; `errors.txt` beside them reports anything ignored. In this MiDesk fork the shipped files hold
+the MiDesk preset instead of neutral templates; `examples/` still holds active taskbar and Settings
+scripts. `README.md` in that directory is the selector,
 property and API reference. This is not a theme picker, a second home, a second Activity or a
 replacement renderer: the views being changed are Bellatrix's own.
 

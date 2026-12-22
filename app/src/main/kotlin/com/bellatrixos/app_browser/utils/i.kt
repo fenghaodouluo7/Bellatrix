@@ -37,7 +37,7 @@ class i : View.OnClickListener {
         if (u == 0) {
             val context = w as? Context ?: return
             context.contentResolver.delete(
-                Uri.parse("content://com.bellatrixos.app_browser.MySuggestionProvider/suggestions"),
+                Uri.parse("content://com.bellatrixos.midesk.app_browser.MySuggestionProvider/suggestions"),
                 "term = ?",
                 arrayOf(v ?: "")
             )

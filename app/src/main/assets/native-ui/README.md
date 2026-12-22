@@ -10,11 +10,14 @@ Three files in this directory let a coding agent change Bellatrix's **own** UI f
 
 Guest path: `~/.config/bellatrix/native-ui/`. Errors from all three files go to `errors.txt` beside them.
 
-All three shipped files are neutral templates: a fresh install keeps the stock Bellatrix look and behavior.
+A fork can ship its own defaults in these three files. This MiDesk fork ships the
+MiDesk preset, so a fresh install starts in MiDesk rather than the stock Bellatrix
+look; the examples below still show how to make a neutral or different setup.
 Save any file and the change reaches the views already on screen within a second. A file that does not
-parse is ignored and reported, never overwritten. Deleting `look.toml` restores the stock look; deleting
-`ui.lua` restores directly edited views and adapter data and removes every Lua rule and hook; deleting
-`keys.toml` brings back the shipped default keybindings (the launcher recreates the file on next start).
+parse is ignored and reported, never overwritten. Deleting `look.toml` brings back the launcher's shipped
+look on the next start (the MiDesk preset in this fork); deleting `ui.lua` restores directly edited views
+and adapter data and removes every Lua rule and hook; deleting `keys.toml` brings back the shipped default
+keybindings (the launcher recreates the file on next start).
 There is no second launcher, Activity, home, drawer, Settings
 window, renderer or mode toggle. Every change lands on a Bellatrix `View` that is already on screen.
 

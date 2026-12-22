@@ -48,8 +48,8 @@ class MySuggestionProvider : ContentProvider() {
 
     override fun getType(uri: Uri): String? {
         return when (matcher.match(uri)) {
-            SEARCH_SUGGEST -> "vnd.android.cursor.dir/vnd.com.bellatrixos.app_browser.MySuggestionProvider.search_suggest"
-            SUGGESTIONS -> "vnd.android.cursor.dir/vnd.com.bellatrixos.app_browser.MySuggestionProvider.suggestion"
+            SEARCH_SUGGEST -> "vnd.android.cursor.dir/vnd.com.bellatrixos.midesk.app_browser.MySuggestionProvider.search_suggest"
+            SUGGESTIONS -> "vnd.android.cursor.dir/vnd.com.bellatrixos.midesk.app_browser.MySuggestionProvider.suggestion"
             else -> null
         }
     }
@@ -144,7 +144,7 @@ class MySuggestionProvider : ContentProvider() {
     }
 
     companion object {
-        const val AUTHORITY: String = "com.bellatrixos.app_browser.MySuggestionProvider"
+        const val AUTHORITY: String = "com.bellatrixos.midesk.app_browser.MySuggestionProvider"
         private const val COL_ID: String = "_id"
         private const val COL_LAST_USED: String = "last_used"
         private const val COL_TERM: String = "term"
@@ -155,10 +155,10 @@ class MySuggestionProvider : ContentProvider() {
         private const val TABLE: String = "suggestions"
 
         @JvmField
-        val URI_SEARCH: Uri = Uri.parse("content://com.bellatrixos.app_browser.MySuggestionProvider/search_suggest_query")
+        val URI_SEARCH: Uri = Uri.parse("content://com.bellatrixos.midesk.app_browser.MySuggestionProvider/search_suggest_query")
 
         @JvmField
-        val URI_SUGGESTIONS: Uri = Uri.parse("content://com.bellatrixos.app_browser.MySuggestionProvider/suggestions")
+        val URI_SUGGESTIONS: Uri = Uri.parse("content://com.bellatrixos.midesk.app_browser.MySuggestionProvider/suggestions")
 
         private val matcher: UriMatcher = UriMatcher(UriMatcher.NO_MATCH).apply {
             addURI(AUTHORITY, "search_suggest_query", SEARCH_SUGGEST)
