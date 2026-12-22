@@ -37,7 +37,6 @@ import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.PathParser
 import com.bellatrixos.App
-import com.bellatrixos.adb.ShellStatus
 import com.bellatrixos.ui.iconMask
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -352,20 +351,14 @@ class AndroidAppCatalog(
         options: Bundle?,
     ) {
         if (resume(user)) return
-        // MIUI ignores an app's own freeform request but honours one issued as the shell, and a
-        // shell start carries no "allow this app to open another" prompt: prefer it when Shizuku
-        // is ready, and ask for the permission once when it is not granted yet.
+        // Prefer the shell's freeform start (see AdbBridge.startApp): it opens a real window and
+        // raises no confirmation. The in-process start stays as the fallback.
         val bridge = (context.applicationContext as? App)?.runtime?.adb
-        if (user == Process.myUserHandle() && bridge != null) {
-            if (bridge.ready) {
-                bridge.startFreeform(context, component) { code ->
-                    if (code != 0) startInProcess(component, user, options)
-                }
-                return
-            }
-            if (bridge.status == ShellStatus.PERMISSION_REQUIRED) bridge.requestPermission()
+        if (bridge != null) {
+            bridge.startApp(context, component, user) { startInProcess(component, user, options) }
+        } else {
+            startInProcess(component, user, options)
         }
-        startInProcess(component, user, options)
     }
 
     /** The in-process start, kept as the fallback when no shell is available. */

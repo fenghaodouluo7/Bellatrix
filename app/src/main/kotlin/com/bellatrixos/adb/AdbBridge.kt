@@ -205,6 +205,30 @@ class AdbBridge {
         }
     }
 
+    /**
+     * Starts [component] for [user] as the shell in a freeform window when Shizuku is ready —
+     * MIUI honours a shell's freeform request where it ignores an app's own, and a shell start
+     * carries no "allow this app to open another" prompt. Otherwise runs [fallback] in-process,
+     * asking for the Shizuku permission once when it is not granted yet.
+     */
+    fun startApp(
+        context: Context,
+        component: ComponentName,
+        user: android.os.UserHandle,
+        fallback: () -> Unit,
+    ) {
+        if (user != android.os.Process.myUserHandle()) {
+            fallback()
+            return
+        }
+        if (ready) {
+            startFreeform(context, component) { code -> if (code != 0) fallback() }
+            return
+        }
+        if (status == ShellStatus.PERMISSION_REQUIRED) requestPermission()
+        fallback()
+    }
+
     private companion object {
         const val TAG = "AdbBridge"
         const val REQUEST_CODE = 41773

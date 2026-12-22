@@ -9,6 +9,8 @@ import android.os.UserHandle
 import android.net.Uri
 import android.util.Log
 import com.bellatrixos.R
+import com.bellatrixos.App
+import com.bellatrixos.adb.AdbBridge
 import com.bellatrixos.interfaces.MainActivityIn
 import com.bellatrixos.startmenu.StartMenuItem
 import com.bellatrixos.widgets.UINotification
@@ -16,6 +18,25 @@ import com.bellatrixos.widgets.UINotification
 /** Membuka aplikasi, web app, atau URL dari entri installed apps. */
 object IntentApps {
     private const val TAG = "IntentApps"
+
+    /**
+     * The shell's freeform start for our own user when Shizuku is ready (a real floating window,
+     * no confirmation prompt), else [fallback] in-process. Start menu, taskbar and pinned apps
+     * all arrive here.
+     */
+    private fun start(
+        context: Context,
+        component: ComponentName,
+        user: UserHandle,
+        fallback: () -> Unit,
+    ) {
+        val bridge = (context.applicationContext as? App)?.runtime?.adb
+        if (bridge != null) {
+            bridge.startApp(context, component, user, fallback)
+        } else {
+            fallback()
+        }
+    }
 
     @JvmStatic
     fun a(str: String?): String? {
@@ -68,7 +89,9 @@ object IntentApps {
             if (handle != null) {
                 val resolved = component ?: launcher?.getActivityList(str, handle)?.firstOrNull()?.componentName
                 if (resolved != null) {
-                    launcher?.startMainActivity(resolved, handle, null, null)
+                    start(context, resolved, handle) {
+                        launcher?.startMainActivity(resolved, handle, null, null)
+                    }
                     return
                 }
             }
@@ -77,14 +100,21 @@ object IntentApps {
                 // Context may be a bridge/activity wrapper; NEW_TASK keeps the launch
                 // alive even when the Start Menu sheet is being dismissed.
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                context.startActivity(intent)
+                val explicit = intent.component
+                if (explicit != null) {
+                    start(context, explicit, Process.myUserHandle()) { context.startActivity(intent) }
+                } else {
+                    context.startActivity(intent)
+                }
                 return
             }
             // Package visibility can hide getLaunchIntentForPackage on API 30+ even
             // when the launcher activity was visible to queryIntentActivities.
             val fallback = launcher?.getActivityList(str, Process.myUserHandle())?.firstOrNull()
             if (fallback != null) {
-                launcher.startMainActivity(fallback.componentName, Process.myUserHandle(), null, null)
+                start(context, fallback.componentName, Process.myUserHandle()) {
+                    launcher.startMainActivity(fallback.componentName, Process.myUserHandle(), null, null)
+                }
                 return
             }
             UINotification.a(
