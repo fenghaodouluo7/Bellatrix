@@ -26,7 +26,6 @@ import android.os.Looper
 import android.provider.Settings
 import android.view.KeyEvent
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
@@ -1210,34 +1209,6 @@ class MainActivity : AppCompatActivity(), MainActivityIn, OnVolumeChangeListener
         this.r0 = findViewById(R.id.taskBar)
         this.X0 = findViewById(R.id.taskBarBlur)
         this.u0 = findViewById(R.id.taskBarAppList)
-        // MiDesk: pressing and dragging over the Dock magnifies the icons under the
-        // finger and settles them back on release, the macOS Dock behaviour.
-        this.u0?.let { list ->
-            list.clipChildren = false
-            list.clipToPadding = false
-            list.setOnTouchListener { view, event ->
-                val rv = view as? RecyclerView ?: return@setOnTouchListener false
-                val radius = 150f * resources.displayMetrics.density
-                when (event.actionMasked) {
-                    MotionEvent.ACTION_MOVE -> {
-                        val x = event.x
-                        for (i in 0 until rv.childCount) {
-                            val child = rv.getChildAt(i)
-                            val center = (child.left + child.right) / 2f
-                            val distance = kotlin.math.abs(x - center)
-                            val scale =
-                                if (distance < radius) 1f + 0.45f * (1f - distance / radius) else 1f
-                            child.animate().scaleX(scale).scaleY(scale).setDuration(90L).start()
-                        }
-                    }
-                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
-                        for (i in 0 until rv.childCount) {
-                            rv.getChildAt(i).animate().scaleX(1f).scaleY(1f).setDuration(140L).start()
-                        }
-                }
-                false
-            }
-        }
         this.A0 = findViewById(R.id.taskBarList)
         this.L0 = findViewById(R.id.startMenuBg)
         this.H0 = findViewById(R.id.startMenuBehavior)

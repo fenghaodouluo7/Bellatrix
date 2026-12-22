@@ -1,0 +1,133 @@
+package com.bellatrixos.taskbar
+
+import android.content.Context
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.util.AttributeSet
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.PopupWindow
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+
+/**
+ * The MiDesk Dock list. Icons swell under a pressed finger or a mouse cursor and
+ * settle back on release — the macOS Dock behaviour, with the app's name in a
+ * small bubble above the peak icon.
+ *
+ * This lives in `dispatchTouchEvent`/`dispatchHoverEvent` on purpose: an
+ * `OnTouchListener` never sees moves that the clickable items consume, which is
+ * why a plain touch listener produced no magnification at all.
+ */
+class MagnifyRecyclerView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+) : RecyclerView(context, attrs) {
+
+    private val labels = HashMap<String, String>()
+    private var tip: PopupWindow? = null
+    private var tipText: TextView? = null
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> magnify(ev.x)
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> settle()
+        }
+        return super.dispatchTouchEvent(ev)
+    }
+
+    /** Mice and trackpads hover without pressing; that is the classic Dock gesture. */
+    override fun dispatchHoverEvent(event: MotionEvent): Boolean {
+        when (event.action) {
+            MotionEvent.ACTION_HOVER_MOVE -> magnify(event.x)
+            MotionEvent.ACTION_HOVER_EXIT -> settle()
+        }
+        return super.dispatchHoverEvent(event)
+    }
+
+    private fun magnify(x: Float) {
+        val radius = 110f * resources.displayMetrics.density
+        var peak: View? = null
+        for (i in 0 until childCount) {
+            val child = getChildAt(i)
+            val center = (child.left + child.right) / 2f
+            val distance = kotlin.math.abs(x - center)
+            val scale = if (distance < radius) 1f + 0.55f * (1f - distance / radius) else 1f
+            child.pivotX = child.width / 2f
+            child.pivotY = child.height.toFloat() // grow upward from the Dock's floor
+            child.scaleX = scale // track the pointer directly while it moves
+            child.scaleY = scale
+            if (distance < child.width / 2f) peak = child
+        }
+        if (peak != null) showTip(peak) else hideTip()
+    }
+
+    private fun settle() {
+        for (i in 0 until childCount) {
+            val child = getChildAt(i)
+            if (child.scaleX != 1f) {
+                child.animate().scaleX(1f).scaleY(1f).setDuration(150L).start()
+            }
+        }
+        hideTip()
+    }
+
+    private fun labelOf(tag: String): String {
+        labels[tag]?.let { return it }
+        val pretty =
+            runCatching {
+                val info = context.packageManager.getApplicationInfo(tag, 0)
+                context.packageManager.getApplicationLabel(info).toString()
+            }.getOrNull()
+                ?: when {
+                    tag.startsWith("UI") -> tag.removePrefix("UI")
+                    tag.startsWith("linux:") -> tag.removePrefix("linux:")
+                    else -> tag
+                }
+        labels[tag] = pretty
+        return pretty
+    }
+
+    private fun showTip(child: View) {
+        val position = getChildAdapterPosition(child)
+        if (position == NO_POSITION) return
+        val item = (adapter as? TaskBarAdapter)?.D?.getOrNull(position) ?: return
+        val text = labelOf(item.packageName)
+        val popup =
+            tip ?: run {
+                val label = TextView(context).apply {
+                    setTextColor(0xFF1D1D1F.toInt())
+                    textSize = 12f
+                    typeface = Typeface.DEFAULT
+                    gravity = Gravity.CENTER
+                    val pad = (10 * resources.displayMetrics.density).toInt()
+                    setPadding(pad, pad / 2, pad, pad / 2)
+                    background =
+                        GradientDrawable().apply {
+                            setColor(0xF2FFFFFF.toInt())
+                            cornerRadius = 8f * resources.displayMetrics.density
+                        }
+                }
+                tipText = label
+                PopupWindow(label, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, false)
+                    .apply {
+                        isTouchable = false
+                        isOutsideTouchable = false
+                        setBackgroundDrawable(null)
+                    }
+                    .also { tip = it }
+            }
+        tipText?.text = text
+        if (popup.isShowing) return
+        val y = -(height + 60)
+        popup.showAsDropDown(this, child.left + child.width / 2, y)
+        popup.update(this, child.left + child.width / 2 - popup.width / 2, y, -1, -1)
+    }
+
+    private fun hideTip() {
+        tip?.let { runCatching { if (it.isShowing) it.dismiss() } }
+    }
+}

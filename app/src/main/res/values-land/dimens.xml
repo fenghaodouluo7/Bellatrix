@@ -41,8 +41,8 @@
     <dimen name="start_menu_padding_title_hz_ad_end">63.0dp</dimen>
     <dimen name="start_menu_padding_title_hz_ad_start">42.0dp</dimen>
     <dimen name="taskbar_app_padding_horizontal">8.599976dp</dimen>
-    <dimen name="taskbar_app_size">26.0dp</dimen>
-    <dimen name="taskbar_height">52.0dp</dimen>
+    <dimen name="taskbar_app_size">36.0dp</dimen>
+    <dimen name="taskbar_height">58.0dp</dimen>
     <dimen name="taskbar_margin_bottom">0.0dp</dimen>
     <dimen name="taskbar_margin_horizontal">0.0dp</dimen>
 </resources>
