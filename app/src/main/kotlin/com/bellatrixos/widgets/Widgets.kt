@@ -734,11 +734,15 @@ class FloatingLayout @JvmOverloads constructor(c: Context, a: AttributeSet? = nu
     }
 
     fun setBgStyle(style: Int) {
+        // MiDesk: round every window in landscape too. The stock shape only rounds portrait
+        // floating windows (style == 0 && orientation == 1), and this tablet is landscape —
+        // that single condition kept zeroing the radius after every other fix.
+        val radius = resources.getDimensionPixelSize(com.bellatrixos.R.dimen.app_window_radius)
+        H.cornerRadius = radius.toFloat()
+        I.cornerRadius = radius.toFloat()
         if (style == 0 && com.bellatrixos.variables.Global.f4836a == 1) {
-            H.cornerRadius = F.toFloat()
             I.setStroke(G, 0)
         } else {
-            H.cornerRadius = 0f
             I.setStroke(G, E)
         }
         invalidate()

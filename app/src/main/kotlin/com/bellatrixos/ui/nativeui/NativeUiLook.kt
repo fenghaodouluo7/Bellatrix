@@ -404,7 +404,9 @@ object NativeUiLook {
             id in setOf("startMenuBg", "startMenuBehavior", "startMenuLayout", "startMenuApps", "startMenuSuggestedApps") -> "start-menu"
             id in setOf("viewWidgets", "stubDate", "deviceAudioLevel") -> "action-center"
             id in setOf("drawer", "panel_drawer") -> "drawer"
-            id == "title_bar" -> "window"
+            id == "title_bar" ||
+                id in setOf("main_view", "main_view_settings", "main_view_explorer", "main_view_img", "main_view_br") ->
+                "window"
             id in setOf("settings", "settings_content", "settings_nav_stub", "personalize") -> "settings"
             cls.contains("UISettingsCard", true) -> "settings"
             else -> inherited
