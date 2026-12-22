@@ -39,8 +39,11 @@ are renamed so both apps can be installed at once.
   `UIExplorer` now applies window rules even when the window was restored
   maximized, which is what made the stock build ignore the rule. Window
   corners are rounded to 16 dp in every orientation (`app_window_radius`;
-  landscape used to be 0 dp) and `FloatingLayout.clipToOutline` clips the
-  title bar and content to that outline, so the corners are truly round.
+  landscape used to be 0 dp). The shipped `look.toml` carries a corner rule
+  per window container (file manager, settings, installer, browser,
+  viewer/music): `NativeUiLook` rebuilds that background and turns on the
+  outline clip — the path verified on device to render truly round corners,
+  where the constructor's `clipToOutline` alone left them square.
 - **Top menu bar** — `MiDeskTopBar` overlays a thin bar above the window
   layer: MiDesk and menu labels on the left, Wi-Fi, battery and a live clock
   on the right, and the Android status bar is hidden underneath it (a swipe
@@ -56,6 +59,13 @@ are renamed so both apps can be installed at once.
   Super+Shift+S (settings), Super+Shift+A (coding agents), Super+Shift+V
   (voice), Super+Shift+L (Linux settings) and Super+W (close the focused
   window).
+- **Third-party apps** — MiDesk opens them in a system freeform window by
+  launching as the shell through Shizuku (`am start --windowingMode 5`): MIUI
+  honours a shell's freeform request where it ignores an app's own, and a
+  shell start raises no "open another app" confirmation. Without a granted
+  Shizuku permission the first tap asks for it (Shizuku's own dialog) and the
+  app still opens in-process; grant it once and every later launch is a
+  floating window.
 
 ### Fork fixes this needed
 
