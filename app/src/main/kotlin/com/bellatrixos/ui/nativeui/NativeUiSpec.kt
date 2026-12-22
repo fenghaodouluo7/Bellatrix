@@ -240,6 +240,12 @@ object NativeUiSpec {
         description = "The Start Menu has Spotlight-style search; keep the Dock visually clean"
         visibility = "gone"
 
+        [[rule]]
+        surface = ["taskbar"]
+        match = ["id:taskbar_actions"]
+        description = "MiDesk: no Windows-style tray; the menu bar carries the status"
+        visibility = "gone"
+
         # --- Start menu ----------------------------------------------------------
 
         [[rule]]
@@ -278,16 +284,31 @@ object NativeUiSpec {
         [[rule]]
         surface = ["window"]
         match = ["id:btn_minimize"]
+        description = "MiDesk: yellow minimize dot, second from the left"
+        background = "yellow"
+        radius = 99
+        width = 18
+        height = 18
         icon-color = "yellow"
 
         [[rule]]
         surface = ["window"]
         match = ["id:btn_resize"]
+        description = "MiDesk: green zoom dot, third from the left"
+        background = "green"
+        radius = 99
+        width = 18
+        height = 18
         icon-color = "green"
 
         [[rule]]
         surface = ["window"]
         match = ["id:btn_close"]
+        description = "MiDesk: red close dot, leftmost"
+        background = "red"
+        radius = 99
+        width = 18
+        height = 18
         icon-color = "red"
 
         # --- Window geometry -----------------------------------------------------
