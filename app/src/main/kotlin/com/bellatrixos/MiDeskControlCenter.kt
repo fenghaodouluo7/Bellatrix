@@ -248,8 +248,8 @@ object MiDeskControlCenter {
         px: (Int) -> Int,
         glyph: String,
         label: String,
-        start: Int,
-        max: Int,
+        startValue: Int,
+        maxValue: Int,
         onValue: (Int) -> Unit,
     ): LinearLayout {
         val card =
@@ -269,8 +269,8 @@ object MiDeskControlCenter {
         )
         val bar =
             SeekBar(activity).apply {
-                max = max.coerceAtLeast(1)
-                progress = start.coerceIn(0, max)
+                this.max = maxValue.coerceAtLeast(1)
+                this.progress = startValue.coerceIn(0, maxValue)
                 thumb.setTint(accent)
                 progressDrawable.setTint(accent)
                 setOnSeekBarChangeListener(
