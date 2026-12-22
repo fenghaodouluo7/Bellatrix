@@ -58,7 +58,7 @@ object MiDeskControlCenter {
                     GradientDrawable().apply {
                         setColor(0xB3F2F2F7.toInt())
                         cornerRadius = px(24).toFloat()
-                        setStroke(px(1), 0x80FFFFFF)
+                        setStroke(px(1), 0x80FFFFFF.toInt())
                     }
             }
 
