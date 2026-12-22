@@ -38,7 +38,8 @@ object MiDeskControlCenter {
 
     private val ink = 0xFF1D1D1F.toInt()
     private val muted = 0xB36E6E73.toInt()
-    private val cardColor = 0xE6FFFFFF.toInt()
+    // Liquid-glass look: translucent white cards with a light inner stroke.
+    private val cardColor = 0x99FFFFFF.toInt()
     private val accent = 0xFF0A84FF.toInt()
 
     fun show(activity: AppCompatActivity, anchor: View) {
@@ -55,9 +56,9 @@ object MiDeskControlCenter {
                 setPadding(px(10), px(10), px(10), px(10))
                 background =
                     GradientDrawable().apply {
-                        setColor(0xF2F2F2F7.toInt())
-                        cornerRadius = px(22).toFloat()
-                        setStroke(px(1), 0x33000000)
+                        setColor(0xB3F2F2F7.toInt())
+                        cornerRadius = px(24).toFloat()
+                        setStroke(px(1), 0x80FFFFFF)
                     }
             }
 
@@ -308,7 +309,7 @@ object MiDeskControlCenter {
                 setTextColor(accent)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
                 gravity = Gravity.CENTER
-                background = rounded(0xFFE6E6EB.toInt(), px(15))
+                background = rounded(0xF2FFFFFF.toInt(), px(15))
                 layoutParams = LinearLayout.LayoutParams(px(30), px(30))
             }
         val text =
@@ -346,6 +347,7 @@ object MiDeskControlCenter {
         GradientDrawable().apply {
             setColor(color)
             cornerRadius = radius.toFloat()
+            setStroke(1, 0x66FFFFFF)
         }
 
     private fun divider(activity: AppCompatActivity, px: (Int) -> Int): View =
