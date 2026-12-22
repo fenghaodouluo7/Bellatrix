@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="midesk_brand">● MiDesk</string>
+    <string name="midesk_menu_file">Arquivo</string>
+    <string name="midesk_menu_edit">Edição</string>
+    <string name="midesk_menu_view">Exibir</string>
+    <string name="midesk_menu_window">Janela</string>
+    <string name="midesk_menu_help">Ajuda</string>
+    <string name="midesk_status_wifi">Wi-Fi</string>
+    <string name="midesk_status_battery">%1$d%%</string>
+</resources>

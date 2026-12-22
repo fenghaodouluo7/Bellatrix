@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="midesk_brand">● MiDesk</string>
+    <string name="midesk_menu_file">Berkas</string>
+    <string name="midesk_menu_edit">Edit</string>
+    <string name="midesk_menu_view">Tampilan</string>
+    <string name="midesk_menu_window">Jendela</string>
+    <string name="midesk_menu_help">Bantuan</string>
+    <string name="midesk_status_wifi">Wi-Fi</string>
+    <string name="midesk_status_battery">%1$d%%</string>
+</resources>

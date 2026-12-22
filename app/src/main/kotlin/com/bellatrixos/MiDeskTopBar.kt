@@ -100,10 +100,18 @@ object MiDeskTopBar {
             )
         }
 
-        val brand = label("●  MiDesk", bold = true)
+        val brand = label(activity.getString(R.string.midesk_brand), bold = true)
         addWithMargin(bar, brand, 0)
-        for (menu in listOf("文件", "编辑", "显示", "窗口", "帮助")) {
-            addWithMargin(bar, label(menu), 12)
+        val menus =
+            listOf(
+                R.string.midesk_menu_file,
+                R.string.midesk_menu_edit,
+                R.string.midesk_menu_view,
+                R.string.midesk_menu_window,
+                R.string.midesk_menu_help,
+            )
+        for (menu in menus) {
+            addWithMargin(bar, label(activity.getString(menu)), 12)
         }
 
         bar.addView(
@@ -111,9 +119,9 @@ object MiDeskTopBar {
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f),
         )
 
-        val net = label("Wi-Fi")
-        val battery = label("--%")
-        val clock = label("--:--")
+        val net = label(activity.getString(R.string.midesk_status_wifi))
+        val battery = label("")
+        val clock = label("")
         addWithMargin(bar, net, 0)
         addWithMargin(bar, battery, 12)
         addWithMargin(bar, clock, 12)
@@ -127,7 +135,7 @@ object MiDeskTopBar {
                         batteryManager
                             ?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
                             ?.takeIf { it in 0..100 }
-                    battery.text = percent?.let { "$it%" } ?: "--%"
+                    battery.text = percent?.let { activity.getString(R.string.midesk_status_battery, it) }.orEmpty()
                     clock.text = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
                     handler.postDelayed(this, 30_000L)
                 }
