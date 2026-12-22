@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MiDesk: the Xiaomi "mi" mark, black — the menu bar's brand glyph and the Dock's
+     Start icon (replacing the stock Windows-style Start). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20.0dp" android:height="20.0dp"
+    android:viewportWidth="100" android:viewportHeight="100">
+    <!-- m: the rounded arch with its centre slot -->
+    <path
+        android:fillColor="#FF1D1D1F"
+        android:pathData="M12,90 L12,32 A16,16 0 0 1 28,16 L56,16 A16,16 0 0 1 72,32 L72,90 L52,90 L52,38 L32,38 L32,90 Z" />
+    <!-- the m's middle leg, a floating rounded box -->
+    <path
+        android:fillColor="#FF1D1D1F"
+        android:pathData="M34,64 A6,6 0 0 1 40,58 L44,58 A6,6 0 0 1 50,64 L50,90 L34,90 Z" />
+    <!-- i -->
+    <path
+        android:fillColor="#FF1D1D1F"
+        android:pathData="M76,22 A6,6 0 0 1 82,16 L86,16 A6,6 0 0 1 92,22 L92,90 L76,90 Z" />
+</vector>

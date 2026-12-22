@@ -31,6 +31,12 @@ class MagnifyRecyclerView @JvmOverloads constructor(
     private var tip: PopupWindow? = null
     private var tipText: TextView? = null
 
+    init {
+        // Icons swell above the Dock's floor; nothing may clip them at the pill's edge.
+        clipChildren = false
+        clipToPadding = false
+    }
+
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> magnify(ev.x)
@@ -62,6 +68,22 @@ class MagnifyRecyclerView @JvmOverloads constructor(
             child.scaleY = scale
             if (distance < child.width / 2f) peak = child
         }
+        // The Start button is a sibling of this list in the Dock row: it magnifies too.
+        val parent = parent as? ViewGroup
+        if (parent != null) {
+            for (i in 0 until parent.childCount) {
+                val sibling = parent.getChildAt(i)
+                if (sibling === this) continue
+                val center = sibling.left + sibling.width / 2f - left
+                val distance = kotlin.math.abs(x - center)
+                val scale = if (distance < radius) 1f + 0.55f * (1f - distance / radius) else 1f
+                sibling.pivotX = sibling.width / 2f
+                sibling.pivotY = sibling.height.toFloat()
+                sibling.scaleX = scale
+                sibling.scaleY = scale
+                if (distance < sibling.width / 2f) peak = sibling
+            }
+        }
         if (peak != null) showTip(peak) else hideTip()
     }
 
@@ -70,6 +92,14 @@ class MagnifyRecyclerView @JvmOverloads constructor(
             val child = getChildAt(i)
             if (child.scaleX != 1f) {
                 child.animate().scaleX(1f).scaleY(1f).setDuration(150L).start()
+            }
+        }
+        (parent as? ViewGroup)?.let { parent ->
+            for (i in 0 until parent.childCount) {
+                val sibling = parent.getChildAt(i)
+                if (sibling !== this && sibling.scaleX != 1f) {
+                    sibling.animate().scaleX(1f).scaleY(1f).setDuration(150L).start()
+                }
             }
         }
         hideTip()

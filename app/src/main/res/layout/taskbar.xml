@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout android:gravity="center_vertical" android:background="@drawable/ui_taskbar_bg_portrait" android:layout_width="match_parent" android:layout_height="@dimen/taskbar_height" android:backgroundTintMode="src_atop"
+<RelativeLayout android:gravity="center_vertical" android:background="@drawable/ui_taskbar_bg_portrait" android:layout_width="match_parent" android:layout_height="@dimen/taskbar_height" android:backgroundTintMode="src_atop" android:clipChildren="false"
   xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android">
     <ImageView android:id="@id/taskBarBlur" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:contentDescription="@null" android:alpha="0.0" />
-    <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@id/taskBarList" android:paddingTop="8.0dp" android:paddingBottom="8.0dp" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_centerHorizontal="true" android:paddingVertical="8.0dp">
-        <com.bellatrixos.widgets.TaskbarBtn android:id="@id/btnStartMenu" android:layout_width="wrap_content" android:layout_height="wrap_content" app:ui_icon_src="@drawable/img_app_start" app:ui_tooltip_text="@string/app_start" />
+    <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@id/taskBarList" android:paddingTop="8.0dp" android:paddingBottom="8.0dp" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_centerHorizontal="true" android:paddingVertical="8.0dp" android:clipChildren="false">
+        <com.bellatrixos.widgets.TaskbarBtn android:id="@id/btnStartMenu" android:layout_width="wrap_content" android:layout_height="wrap_content" app:ui_icon_src="@drawable/midesk_mi_logo" app:ui_tooltip_text="@string/app_start" />
         <com.bellatrixos.taskbar.MagnifyRecyclerView android:orientation="horizontal" android:id="@id/taskBarAppList" android:layout_width="wrap_content" android:layout_height="wrap_content" />
     </LinearLayout>
 </RelativeLayout>
