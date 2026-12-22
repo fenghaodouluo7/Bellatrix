@@ -108,6 +108,9 @@ class TaskBarStore(
         if (!ready || applying) return
         storedPins = list
         synced.save()
+        // A pin made through the Lua API lands in prefs and layout.toml only;
+        // hand it to the adapter too so the Dock shows it without a restart.
+        onApply?.invoke(list)
     }
 
     private fun adopt(
