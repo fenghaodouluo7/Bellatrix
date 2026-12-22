@@ -42,14 +42,14 @@
     <!-- Mouse settings: writing Android's pointer_speed system setting. Granted by the user
          through ACTION_MANAGE_WRITE_SETTINGS when the slider first moves (Settings.canWrite). -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
-    <uses-permission android:name="com.bellatrixos.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+    <uses-permission android:name="com.bellatrixos.midesk.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.software.live_wallpaper" android:required="false" />
 
     <permission
-        android:name="com.bellatrixos.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        android:name="com.bellatrixos.midesk.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
         android:protectionLevel="signature" />
 
     <queries>
