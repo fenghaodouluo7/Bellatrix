@@ -22,4 +22,25 @@
     <string name="midesk_item_zoom">Zoom</string>
     <string name="midesk_item_close">Cerrar</string>
     <string name="midesk_item_about">Acerca de MiDesk</string>
+
+    <string name="midesk_item_about_mac">Acerca de este Mac</string>
+    <string name="midesk_item_location">Ubicación</string>
+    <string name="midesk_item_app_store">App Store</string>
+    <string name="midesk_item_recent">Elementos recientes</string>
+    <string name="midesk_item_force_quit">Forzar salida…</string>
+    <string name="midesk_item_sleep">Suspender</string>
+    <string name="midesk_item_restart">Reiniciar…</string>
+    <string name="midesk_item_shutdown">Apagar…</string>
+    <string name="midesk_item_lock_screen">Bloquear pantalla</string>
+    <string name="midesk_item_logout">Cerrar sesión</string>
+    <string name="midesk_cc_wifi">Wi-Fi</string>
+    <string name="midesk_cc_bluetooth">Bluetooth</string>
+    <string name="midesk_cc_focus">Concentración</string>
+    <string name="midesk_cc_not_playing">Sin reproducir</string>
+    <string name="midesk_cc_screenshot">Captura</string>
+    <string name="midesk_cc_lock">Bloquear</string>
+    <string name="midesk_cc_display">Pantalla</string>
+    <string name="midesk_cc_volume">Sonido</string>
+    <string name="midesk_cc_on">Activado</string>
+    <string name="midesk_cc_off">Desactivado</string>
 </resources>

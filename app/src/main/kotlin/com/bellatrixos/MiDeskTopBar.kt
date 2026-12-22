@@ -2,12 +2,15 @@ package com.bellatrixos
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.BatteryManager
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -16,8 +19,10 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.constraintlayout.widget.ConstraintLayout
+import com.bellatrixos.adb.AdbBridge
 import com.bellatrixos.widgets.FloatingLayout
 import com.bellatrixos.ui.showStatusBar
 import com.bellatrixos.ui.nativeui.GlobalKeys
@@ -30,9 +35,10 @@ import java.util.Locale
  *
  * It is overlaid above Bellatrix's native window layer. The app layer is moved
  * down by the bar height, the Android status bar is hidden, and each menu opens
- * a dropdown below the bar; the items that map to a launcher action run it and
- * the rest are shown disabled, as an unavailable macOS item would be. A live
- * clock and battery percentage sit at the right.
+ * a dropdown below the bar. The MiDesk (brand) menu mirrors the macOS Apple
+ * menu — about, settings, recent items, force quit and the power items — and
+ * the status cluster at the right opens MiDesk's control centre. A live clock
+ * and battery percentage sit at the right.
  */
 object MiDeskTopBar {
     private const val TAG = "midesk_top_bar"
@@ -43,40 +49,78 @@ object MiDeskTopBar {
     var isAttached: Boolean = false
         private set
 
-    /** Menu label -> items; an item's action is one of Runtime's global actions, or null when unavailable. */
-    private val MENUS: List<Pair<Int, List<Pair<Int, String?>>>> =
+    /** One dropdown row: label + action, with an optional glyph and shortcut hint, or a separator. */
+    private class MenuEntry(
+        val label: Int = 0,
+        val action: String? = null,
+        val glyph: String? = null,
+        val shortcut: String? = null,
+        val separator: Boolean = false,
+    ) {
+        companion object {
+            fun separator() = MenuEntry(separator = true)
+        }
+    }
+
+    /** Recently opened third-party apps, for the Apple-style Recent Items submenu. */
+    private val recents = ArrayList<ComponentName>()
+
+    fun recordRecent(component: ComponentName) {
+        recents.remove(component)
+        recents.add(0, component)
+        while (recents.size > 8) recents.removeAt(recents.size - 1)
+    }
+
+    /** Menu label -> items; an item's action is a menu-bar action, a Runtime global action, or null when unavailable. */
+    private val MENUS: List<Pair<Int, List<MenuEntry>>> =
         listOf(
             R.string.midesk_brand to
                 listOf(
-                    R.string.midesk_item_settings to "settings",
-                    R.string.midesk_item_linux to "linux-settings",
-                    R.string.midesk_item_coding_agents to "coding-agents",
+                    MenuEntry(R.string.midesk_item_about_mac, "about-mac", "◉"),
+                    MenuEntry.separator(),
+                    MenuEntry(R.string.midesk_item_settings, "settings", "⚙", "⌘,"),
+                    MenuEntry(R.string.midesk_item_location, "location", "⌖"),
+                    MenuEntry(R.string.midesk_item_app_store, "appstore", "Ⓐ"),
+                    MenuEntry.separator(),
+                    MenuEntry(R.string.midesk_item_recent, "recent", "◷"),
+                    MenuEntry.separator(),
+                    MenuEntry(R.string.midesk_item_force_quit, "force-quit", "⊗", "⌥⌘⎋"),
+                    MenuEntry.separator(),
+                    MenuEntry(R.string.midesk_item_sleep, "sleep", "⏾"),
+                    MenuEntry(R.string.midesk_item_restart, "restart", "↻"),
+                    MenuEntry(R.string.midesk_item_shutdown, "shutdown", "⏻"),
+                    MenuEntry.separator(),
+                    MenuEntry(R.string.midesk_item_lock_screen, "lock", "⚿", "⌃⌘Q"),
+                    MenuEntry(R.string.midesk_item_logout, "logout", "⇥", "⇧⌘Q"),
+                    MenuEntry.separator(),
+                    MenuEntry(R.string.midesk_item_linux, "linux-settings", ">_"),
+                    MenuEntry(R.string.midesk_item_coding_agents, "coding-agents", "⌘"),
                 ),
             R.string.midesk_menu_file to
                 listOf(
-                    R.string.midesk_item_terminal to "terminal",
-                    R.string.midesk_item_files to "files",
+                    MenuEntry(R.string.midesk_item_terminal, "terminal", ">_", "⌘T"),
+                    MenuEntry(R.string.midesk_item_files, "files", "▤", "⌘N"),
                 ),
             R.string.midesk_menu_edit to
                 listOf(
-                    R.string.midesk_item_cut to "menu-cut",
-                    R.string.midesk_item_copy to "menu-copy",
-                    R.string.midesk_item_paste to null,
+                    MenuEntry(R.string.midesk_item_cut, "menu-cut", "✂", "⌘X"),
+                    MenuEntry(R.string.midesk_item_copy, "menu-copy", "❐", "⌘C"),
+                    MenuEntry(R.string.midesk_item_paste, null, "📋", "⌘V"),
                 ),
             R.string.midesk_menu_view to
                 listOf(
-                    R.string.midesk_item_fullscreen to "menu-fullscreen",
-                    R.string.midesk_item_show_desktop to "menu-show-desktop",
+                    MenuEntry(R.string.midesk_item_fullscreen, "menu-fullscreen", "⛶", "⌃⌘F"),
+                    MenuEntry(R.string.midesk_item_show_desktop, "menu-show-desktop", "▣", "F11"),
                 ),
             R.string.midesk_menu_window to
                 listOf(
-                    R.string.midesk_item_minimize to "menu-minimize",
-                    R.string.midesk_item_zoom to "menu-zoom",
-                    R.string.midesk_item_close to "menu-close",
+                    MenuEntry(R.string.midesk_item_minimize, "menu-minimize", "▔", "⌘M"),
+                    MenuEntry(R.string.midesk_item_zoom, "menu-zoom", "↗", "⌘Z"),
+                    MenuEntry(R.string.midesk_item_close, "menu-close", "✕", "⌘W"),
                 ),
             R.string.midesk_menu_help to
                 listOf(
-                    R.string.midesk_item_about to "settings",
+                    MenuEntry(R.string.midesk_item_about, "settings", "?", ""),
                 ),
         )
 
@@ -107,7 +151,7 @@ object MiDeskTopBar {
     private fun showMenu(
         activity: AppCompatActivity,
         anchor: TextView,
-        items: List<Pair<Int, String?>>,
+        items: List<MenuEntry>,
         px: (Int) -> Int,
     ) {
         openPopup?.dismiss()
@@ -118,21 +162,63 @@ object MiDeskTopBar {
             }
         val ink = 0xFF1D1D1F.toInt()
         val muted = 0xB36E6E73.toInt()
-        for ((labelRes, action) in items) {
+        for (entry in items) {
+            if (entry.separator) {
+                column.addView(
+                    View(activity),
+                    LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1).apply {
+                        topMargin = px(5)
+                        bottomMargin = px(5)
+                        marginStart = px(28)
+                        marginEnd = px(10)
+                    },
+                )
+                continue
+            }
             val row =
-                TextView(activity).apply {
-                    text = activity.getString(labelRes)
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-                    setTextColor(if (action == null) muted else ink)
+                LinearLayout(activity).apply {
+                    orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
-                    setPadding(px(16), px(9), px(24), px(9))
-                    if (action != null) {
-                        setOnClickListener {
-                            openPopup?.dismiss()
-                            handleAction(activity, action)
-                        }
-                    }
+                    setPadding(px(10), px(8), px(12), px(8))
                 }
+            val glyph =
+                TextView(activity).apply {
+                    text = entry.glyph.orEmpty()
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                    setTextColor(if (entry.action == null) muted else ink)
+                    gravity = Gravity.CENTER
+                    includeFontPadding = false
+                    layoutParams =
+                        LinearLayout.LayoutParams(px(22), LinearLayout.LayoutParams.WRAP_CONTENT)
+                }
+            val label =
+                TextView(activity).apply {
+                    text = activity.getString(entry.label)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                    setTextColor(if (entry.action == null) muted else ink)
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(px(6), 0, px(18), 0)
+                    layoutParams =
+                        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                }
+            val hint =
+                TextView(activity).apply {
+                    text = entry.shortcut.orEmpty()
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                    setTextColor(muted)
+                    gravity = Gravity.CENTER_VERTICAL or Gravity.END
+                    includeFontPadding = false
+                }
+            row.addView(glyph)
+            row.addView(label)
+            row.addView(hint)
+            val action = entry.action
+            if (action != null) {
+                row.setOnClickListener {
+                    openPopup?.dismiss()
+                    handleAction(activity, action, row)
+                }
+            }
             column.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         }
         val popup =
@@ -163,10 +249,11 @@ object MiDeskTopBar {
 
     /**
      * The menu bar's own actions: window management drives the focused window's title-bar
-     * buttons — exactly what clicking them does — and the edit items act on the focused
-     * field's selection. Everything else goes to Runtime's global actions.
+     * buttons — exactly what clicking them does — power items run as the shell through
+     * Shizuku, and the edit items act on the focused field's selection. Everything else
+     * goes to Runtime's global actions.
      */
-    private fun handleAction(activity: AppCompatActivity, action: String): Boolean =
+    private fun handleAction(activity: AppCompatActivity, action: String, row: View): Boolean =
         when (action) {
             "menu-minimize" -> clickFocused(activity, R.id.btn_minimize)
             "menu-zoom", "menu-fullscreen" -> clickFocused(activity, R.id.btn_resize)
@@ -178,8 +265,121 @@ object MiDeskTopBar {
             }
             "menu-copy" -> copySelection(activity, cut = false)
             "menu-cut" -> copySelection(activity, cut = true)
+            "about-mac" -> {
+                showAbout(activity)
+                true
+            }
+            "location" -> {
+                runCatching { activity.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                true
+            }
+            "appstore" -> {
+                openStore(activity)
+                true
+            }
+            "recent" -> {
+                showRecent(activity, row)
+                true
+            }
+            "force-quit" -> clickFocused(activity, R.id.btn_close) || GlobalKeys.handler("close")
+            "sleep", "lock" -> {
+                shell(activity, "input keyevent KEYCODE_SLEEP")
+                true
+            }
+            "restart" -> confirmPower(activity, R.string.midesk_item_restart, "svc power reboot")
+            "shutdown" -> confirmPower(activity, R.string.midesk_item_shutdown, "svc power shutdown")
+            "logout" -> {
+                shell(activity, "input keyevent KEYCODE_HOME")
+                true
+            }
             else -> GlobalKeys.handler(action)
         }
+
+    /** The Apple-menu "About This Mac" panel, as a small dialog. */
+    private fun showAbout(activity: AppCompatActivity) {
+        val version =
+            runCatching {
+                activity.packageManager.getPackageInfo(activity.packageName, 0).versionName
+            }.getOrNull() ?: "3.4.27"
+        val message = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}\nAndroid ${android.os.Build.VERSION.RELEASE}\nMiDesk $version"
+        AlertDialog.Builder(activity)
+            .setTitle(activity.getString(R.string.midesk_item_about_mac))
+            .setMessage(message)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
+    private fun openStore(activity: AppCompatActivity) {
+        for (pkg in listOf("com.xiaomi.market", "com.android.vending")) {
+            val intent = activity.packageManager.getLaunchIntentForPackage(pkg) ?: continue
+            runCatching { activity.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            return
+        }
+    }
+
+    /** The Recent Items submenu: the last third-party apps MiDesk opened. */
+    private fun showRecent(activity: AppCompatActivity, anchor: View) {
+        if (recents.isEmpty()) return
+        val px = { dp: Int -> (dp * activity.resources.displayMetrics.density).toInt() }
+        val column =
+            LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(px(6), px(6), px(6), px(6))
+            }
+        val ink = 0xFF1D1D1F.toInt()
+        for (component in recents.toList()) {
+            val label =
+                runCatching {
+                    val info = activity.packageManager.getApplicationInfo(component.packageName, 0)
+                    activity.packageManager.getApplicationLabel(info).toString()
+                }.getOrNull() ?: component.packageName
+            val row =
+                TextView(activity).apply {
+                    text = label
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                    setTextColor(ink)
+                    setPadding(px(12), px(8), px(24), px(8))
+                    setOnClickListener {
+                        openPopup?.dismiss()
+                        (activity.applicationContext as? App)?.runtime?.androidApps
+                            ?.openInWindow(component, null)
+                    }
+                }
+            column.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        }
+        val popup =
+            PopupWindow(column, LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT, true)
+                .apply {
+                    setBackgroundDrawable(
+                        GradientDrawable().apply {
+                            setColor(0xF2FFFFFF.toInt())
+                            cornerRadius = px(12).toFloat()
+                            setStroke(px(1), 0x33000000)
+                        },
+                    )
+                    elevation = px(8).toFloat()
+                    isOutsideTouchable = true
+                }
+        popup.showAsDropDown(anchor, anchor.width, 0)
+    }
+
+    /** Power items ask once, then run as the shell through Shizuku. */
+    private fun confirmPower(activity: AppCompatActivity, title: Int, cmd: String): Boolean {
+        AlertDialog.Builder(activity)
+            .setTitle(title)
+            .setPositiveButton(android.R.string.ok) { _, _ -> shell(activity, cmd) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+        return true
+    }
+
+    private fun shell(activity: AppCompatActivity, cmd: String) {
+        val bridge = (activity.applicationContext as? App)?.runtime?.adb ?: return
+        bridge.runShell(activity, cmd) { }
+    }
+
+    private fun bridgeOf(activity: AppCompatActivity): AdbBridge? =
+        (activity.applicationContext as? App)?.runtime?.adb
 
     /** Every native window on the layer. */
     private fun windows(activity: AppCompatActivity): List<FloatingLayout> {
@@ -289,13 +489,11 @@ object MiDeskTopBar {
         val net = label(activity.getString(R.string.midesk_status_wifi))
         val battery = label("")
         val clock = label("")
-        // The Windows-style tray is hidden in MiDesk; its actions open from these status items.
-        val openActionCenter =
-            View.OnClickListener {
-                activity.findViewById<View>(R.id.btn_action_center)?.performClick()
-            }
-        net.setOnClickListener(openActionCenter)
-        battery.setOnClickListener(openActionCenter)
+        // The status cluster opens MiDesk's control centre; the clock still shows the calendar.
+        val openControlCentre =
+            View.OnClickListener { anchor -> MiDeskControlCenter.show(activity, anchor) }
+        net.setOnClickListener(openControlCentre)
+        battery.setOnClickListener(openControlCentre)
         clock.setOnClickListener { activity.findViewById<View>(R.id.btn_calendar)?.performClick() }
         addWithMargin(bar, net, 0)
         addWithMargin(bar, battery, 12)

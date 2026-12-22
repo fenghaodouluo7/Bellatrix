@@ -22,4 +22,25 @@
     <string name="midesk_item_zoom">Zoom</string>
     <string name="midesk_item_close">Tutup</string>
     <string name="midesk_item_about">Tentang MiDesk</string>
+
+    <string name="midesk_item_about_mac">Tentang Mac Ini</string>
+    <string name="midesk_item_location">Lokasi</string>
+    <string name="midesk_item_app_store">App Store</string>
+    <string name="midesk_item_recent">Item terbaru</string>
+    <string name="midesk_item_force_quit">Keluar paksa…</string>
+    <string name="midesk_item_sleep">Tidur</string>
+    <string name="midesk_item_restart">Mulai ulang…</string>
+    <string name="midesk_item_shutdown">Matikan…</string>
+    <string name="midesk_item_lock_screen">Kunci layar</string>
+    <string name="midesk_item_logout">Keluar</string>
+    <string name="midesk_cc_wifi">Wi-Fi</string>
+    <string name="midesk_cc_bluetooth">Bluetooth</string>
+    <string name="midesk_cc_focus">Fokus</string>
+    <string name="midesk_cc_not_playing">Tidak diputar</string>
+    <string name="midesk_cc_screenshot">Tangkapan layar</string>
+    <string name="midesk_cc_lock">Kunci</string>
+    <string name="midesk_cc_display">Tampilan</string>
+    <string name="midesk_cc_volume">Suara</string>
+    <string name="midesk_cc_on">Aktif</string>
+    <string name="midesk_cc_off">Nonaktif</string>
 </resources>

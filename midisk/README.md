@@ -66,6 +66,17 @@ are renamed so both apps can be installed at once.
   Shizuku permission the first tap asks for it (Shizuku's own dialog) and the
   app still opens in-process; grant it once and every later launch is a
   floating window.
+- **Apple menu** — the MiDesk label opens the macOS Apple-menu shape: About
+  This Mac (device dialog), Settings, Location, App Store, Recent Items (the
+  last third-party apps opened), Force Quit (closes the focused window), Sleep,
+  Restart…, Shut Down… (confirmed, run as the shell), Lock Screen and Log Out,
+  with left glyphs and right shortcut hints.
+- **Control Centre** — the status cluster at the right opens a glass panel
+  with Wi-Fi / Bluetooth / Focus toggles, a media transport card, Screenshot /
+  Lock / Display buttons and brightness and volume sliders.
+- **Dock magnification** — dragging or hovering swells the icons under the
+  pointer with the app's name in a bubble, and open apps carry round running
+  dots; the icons are 36 dp in landscape.
 
 ### Fork fixes this needed
 
