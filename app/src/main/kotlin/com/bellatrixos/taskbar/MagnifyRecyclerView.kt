@@ -38,18 +38,22 @@ class MagnifyRecyclerView @JvmOverloads constructor(
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        when (ev.actionMasked) {
-            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> magnify(ev.x)
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> settle()
+        runCatching {
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> magnify(ev.x)
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> settle()
+            }
         }
         return super.dispatchTouchEvent(ev)
     }
 
     /** Mice and trackpads hover without pressing; that is the classic Dock gesture. */
     override fun dispatchHoverEvent(event: MotionEvent): Boolean {
-        when (event.action) {
-            MotionEvent.ACTION_HOVER_MOVE -> magnify(event.x)
-            MotionEvent.ACTION_HOVER_EXIT -> settle()
+        runCatching {
+            when (event.action) {
+                MotionEvent.ACTION_HOVER_MOVE -> magnify(event.x)
+                MotionEvent.ACTION_HOVER_EXIT -> settle()
+            }
         }
         return super.dispatchHoverEvent(event)
     }
@@ -57,6 +61,7 @@ class MagnifyRecyclerView @JvmOverloads constructor(
     private fun magnify(x: Float) {
         val radius = 110f * resources.displayMetrics.density
         var peak: View? = null
+        var peakX = 0f
         for (i in 0 until childCount) {
             val child = getChildAt(i)
             val center = (child.left + child.right) / 2f
@@ -66,7 +71,10 @@ class MagnifyRecyclerView @JvmOverloads constructor(
             child.pivotY = child.height.toFloat() // grow upward from the Dock's floor
             child.scaleX = scale // track the pointer directly while it moves
             child.scaleY = scale
-            if (distance < child.width / 2f) peak = child
+            if (distance < child.width / 2f) {
+                peak = child
+                peakX = center
+            }
         }
         // The Start button is a sibling of this list in the Dock row: it magnifies too.
         val parent = parent as? ViewGroup
@@ -74,17 +82,20 @@ class MagnifyRecyclerView @JvmOverloads constructor(
             for (i in 0 until parent.childCount) {
                 val sibling = parent.getChildAt(i)
                 if (sibling === this) continue
-                val center = sibling.left + sibling.width / 2f - left
+                val center = sibling.left - left + sibling.width / 2f
                 val distance = kotlin.math.abs(x - center)
                 val scale = if (distance < radius) 1f + 0.55f * (1f - distance / radius) else 1f
                 sibling.pivotX = sibling.width / 2f
                 sibling.pivotY = sibling.height.toFloat()
                 sibling.scaleX = scale
                 sibling.scaleY = scale
-                if (distance < sibling.width / 2f) peak = sibling
+                if (distance < sibling.width / 2f) {
+                    peak = sibling
+                    peakX = center
+                }
             }
         }
-        if (peak != null) showTip(peak) else hideTip()
+        if (peak != null) showTip(peak, peakX) else hideTip()
     }
 
     private fun settle() {
@@ -121,11 +132,21 @@ class MagnifyRecyclerView @JvmOverloads constructor(
         return pretty
     }
 
-    private fun showTip(child: View) {
-        val position = getChildAdapterPosition(child)
-        if (position == NO_POSITION) return
-        val item = (adapter as? TaskBarAdapter)?.D?.getOrNull(position) ?: return
-        val text = labelOf(item.packageName)
+    private fun showTip(child: View, anchorX: Float) {
+        // The peak may be an app icon (one of our adapter's rows) or the Start button,
+        // which is a sibling LayoutParams — only adapter rows have a child adapter position.
+        val text =
+            if (child.parent === this) {
+                val position = getChildAdapterPosition(child)
+                if (position == NO_POSITION) return
+                val item = (adapter as? TaskBarAdapter)?.D?.getOrNull(position) ?: return
+                labelOf(item.packageName)
+            } else {
+                val inner = (child as? ViewGroup)?.getChildAt(0)
+                (inner?.tooltipText ?: child.tooltipText ?: child.contentDescription)?.toString()
+                    ?.takeIf { it.isNotBlank() }
+                    ?: context.getString(R.string.app_start)
+            }
         val popup =
             tip ?: run {
                 val label = TextView(context).apply {
@@ -153,8 +174,8 @@ class MagnifyRecyclerView @JvmOverloads constructor(
         tipText?.text = text
         if (popup.isShowing) return
         val y = -(height + 60)
-        popup.showAsDropDown(this, child.left + child.width / 2, y)
-        popup.update(this, child.left + child.width / 2 - popup.width / 2, y, -1, -1)
+        popup.showAsDropDown(this, anchorX.toInt(), y)
+        popup.update(this, anchorX.toInt() - popup.width / 2, y, -1, -1)
     }
 
     private fun hideTip() {
