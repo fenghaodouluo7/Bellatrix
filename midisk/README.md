@@ -32,8 +32,9 @@ are renamed so both apps can be installed at once.
   Spotlight-like panel with a grey search field.
 - **Windows** — `look.toml` gives native windows a light glass title bar and
   paints the three controls as round dots at the top-left in macOS order:
-  red close, yellow minimize, green zoom (18 dp circles; `ui_app_titlebar.xml`
-  is reordered to match). Its `UI*` rule opens windows **floating at 82% × 80% with 16 dp
+  red close, yellow minimize, green zoom (18 dp circles; every title bar —
+  explorer, settings, image, webapp and the browser frame — leads with them).
+  Its `UI*` rule opens windows **floating at 82% × 80% with 16 dp
   gaps** (slightly above center); this is verified working — the fork's
   `UIExplorer` now applies window rules even when the window was restored
   maximized, which is what made the stock build ignore the rule. Window
