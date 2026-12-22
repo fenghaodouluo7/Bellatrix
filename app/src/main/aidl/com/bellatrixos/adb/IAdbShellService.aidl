@@ -7,4 +7,7 @@ interface IAdbShellService {
 
     /** Installs the APK Bellatrix downloaded. Returns 0 on success. */
     int installApk(String apkPath) = 1;
+
+    /** Starts the component in a freeform window as the shell. Returns the `am` exit code. */
+    int startFreeform(String component) = 2;
 }

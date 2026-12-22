@@ -44,6 +44,22 @@ class AdbShellService : IAdbShellService.Stub() {
         }
     }
 
+    override fun startFreeform(component: String): Int {
+        return try {
+            val process =
+                ProcessBuilder("am", "start", "--windowingMode", "5", "-n", component)
+                    .redirectErrorStream(true)
+                    .start()
+            val output = process.inputStream.bufferedReader().use { it.readText() }
+            val code = process.waitFor()
+            if (code != 0) Log.w(TAG, "freeform start failed ($code): ${output.take(500)}")
+            code
+        } catch (t: Throwable) {
+            Log.w(TAG, "freeform start failed", t)
+            -1
+        }
+    }
+
     private companion object {
         const val TAG = "AdbShellService"
     }

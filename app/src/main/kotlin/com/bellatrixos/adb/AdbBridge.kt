@@ -145,6 +145,66 @@ class AdbBridge {
         }
     }
 
+    /**
+     * Starts [component] in a freeform window as the shell: MIUI ignores an app's own freeform
+     * request but honours one issued as the shell, and a shell start carries no confirmation.
+     * The result is the `am` exit code, delivered on the main thread.
+     */
+    fun startFreeform(
+        context: Context,
+        component: ComponentName,
+        onResult: (Int) -> Unit,
+    ) {
+        if (!ready) {
+            onResult(-1)
+            return
+        }
+        val args =
+            Shizuku.UserServiceArgs(ComponentName(context.packageName, AdbShellService::class.java.name))
+                .daemon(false)
+                .processNameSuffix("adb")
+                .version(1)
+        val done = AtomicBoolean(false)
+        val main = Handler(Looper.getMainLooper())
+        lateinit var connection: ServiceConnection
+
+        fun finish(code: Int, unbind: Boolean) {
+            if (!done.compareAndSet(false, true)) return
+            main.post {
+                onResult(code)
+                if (unbind) runCatching { Shizuku.unbindUserService(args, connection, true) }
+            }
+        }
+
+        connection =
+            object : ServiceConnection {
+                override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+                    if (binder == null) {
+                        finish(-1, true)
+                        return
+                    }
+                    Thread {
+                        val code =
+                            runCatching {
+                                IAdbShellService.Stub.asInterface(binder)
+                                    .startFreeform(component.flattenToString())
+                            }.getOrDefault(-1)
+                        finish(code, true)
+                    }.start()
+                }
+
+                override fun onServiceDisconnected(name: ComponentName?) {
+                    finish(-1, false)
+                }
+            }
+        try {
+            Shizuku.bindUserService(args, connection)
+        } catch (t: Throwable) {
+            Log.w(TAG, "could not start the shell service", t)
+            finish(-1, false)
+        }
+    }
+
     private companion object {
         const val TAG = "AdbBridge"
         const val REQUEST_CODE = 41773
