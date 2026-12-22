@@ -8,4 +8,18 @@
     <string name="midesk_menu_help">帮助</string>
     <string name="midesk_status_wifi">Wi-Fi</string>
     <string name="midesk_status_battery">%1$d%%</string>
+    <string name="midesk_item_settings">系统设置</string>
+    <string name="midesk_item_linux">Linux 设置</string>
+    <string name="midesk_item_coding_agents">编码智能体</string>
+    <string name="midesk_item_terminal">终端</string>
+    <string name="midesk_item_files">文件</string>
+    <string name="midesk_item_cut">剪切</string>
+    <string name="midesk_item_copy">复制</string>
+    <string name="midesk_item_paste">粘贴</string>
+    <string name="midesk_item_fullscreen">进入全屏</string>
+    <string name="midesk_item_show_desktop">显示桌面</string>
+    <string name="midesk_item_minimize">最小化</string>
+    <string name="midesk_item_zoom">缩放</string>
+    <string name="midesk_item_close">关闭</string>
+    <string name="midesk_item_about">关于 MiDesk</string>
 </resources>

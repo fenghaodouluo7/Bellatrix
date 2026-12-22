@@ -8,4 +8,18 @@
     <string name="midesk_menu_help">Bantuan</string>
     <string name="midesk_status_wifi">Wi-Fi</string>
     <string name="midesk_status_battery">%1$d%%</string>
+    <string name="midesk_item_settings">Pengaturan</string>
+    <string name="midesk_item_linux">Pengaturan Linux</string>
+    <string name="midesk_item_coding_agents">Coding Agents</string>
+    <string name="midesk_item_terminal">Terminal</string>
+    <string name="midesk_item_files">Berkas</string>
+    <string name="midesk_item_cut">Potong</string>
+    <string name="midesk_item_copy">Salin</string>
+    <string name="midesk_item_paste">Tempel</string>
+    <string name="midesk_item_fullscreen">Layar penuh</string>
+    <string name="midesk_item_show_desktop">Tampilkan desktop</string>
+    <string name="midesk_item_minimize">Minimalkan</string>
+    <string name="midesk_item_zoom">Zoom</string>
+    <string name="midesk_item_close">Tutup</string>
+    <string name="midesk_item_about">Tentang MiDesk</string>
 </resources>

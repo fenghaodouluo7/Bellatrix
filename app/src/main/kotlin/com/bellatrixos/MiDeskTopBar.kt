@@ -2,6 +2,7 @@ package com.bellatrixos
 
 import android.content.Context
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.BatteryManager
 import android.os.Handler
 import android.os.Looper
@@ -10,10 +11,12 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.constraintlayout.widget.ConstraintLayout
 import com.bellatrixos.ui.showStatusBar
+import com.bellatrixos.ui.nativeui.GlobalKeys
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -22,14 +25,56 @@ import java.util.Locale
  * A macOS-like menu bar for MiDesk's side-by-side shell.
  *
  * It is overlaid above Bellatrix's native window layer. The app layer is moved
- * down by the bar height, the Android status bar is hidden, and the bar shows a
- * few placeholder menus with a live clock and battery percentage.
+ * down by the bar height, the Android status bar is hidden, and each menu opens
+ * a dropdown below the bar; the items that map to a launcher action run it and
+ * the rest are shown disabled, as an unavailable macOS item would be. A live
+ * clock and battery percentage sit at the right.
  */
 object MiDeskTopBar {
     private const val TAG = "midesk_top_bar"
     private const val BAR_HEIGHT_DP = 24
 
+    /** Menu label -> items; an item's action is one of Runtime's global actions, or null when unavailable. */
+    private val MENUS: List<Pair<Int, List<Pair<Int, String?>>>> =
+        listOf(
+            R.string.midesk_brand to
+                listOf(
+                    R.string.midesk_item_settings to "settings",
+                    R.string.midesk_item_linux to "linux-settings",
+                    R.string.midesk_item_coding_agents to "coding-agents",
+                ),
+            R.string.midesk_menu_file to
+                listOf(
+                    R.string.midesk_item_terminal to "terminal",
+                    R.string.midesk_item_files to "files",
+                ),
+            R.string.midesk_menu_edit to
+                listOf(
+                    R.string.midesk_item_cut to null,
+                    R.string.midesk_item_copy to null,
+                    R.string.midesk_item_paste to null,
+                ),
+            R.string.midesk_menu_view to
+                listOf(
+                    R.string.midesk_item_fullscreen to null,
+                    R.string.midesk_item_show_desktop to null,
+                ),
+            R.string.midesk_menu_window to
+                listOf(
+                    R.string.midesk_item_minimize to null,
+                    R.string.midesk_item_zoom to null,
+                    R.string.midesk_item_close to "close",
+                ),
+            R.string.midesk_menu_help to
+                listOf(
+                    R.string.midesk_item_about to "settings",
+                ),
+        )
+
+    private var openPopup: PopupWindow? = null
+
     fun attach(activity: AppCompatActivity) {
+        openPopup?.dismiss()
         val root = activity.findViewById<ConstraintLayout>(R.id.window_main) ?: return
         val density = activity.resources.displayMetrics.density
         val height = (BAR_HEIGHT_DP * density).toInt().coerceAtLeast(1)
@@ -46,6 +91,64 @@ object MiDeskTopBar {
             }
         }
         showStatusBar(activity, false)
+    }
+
+    /** Shows the dropdown for one menu label, dismissing any other. */
+    private fun showMenu(
+        activity: AppCompatActivity,
+        anchor: TextView,
+        items: List<Pair<Int, String?>>,
+        px: (Int) -> Int,
+    ) {
+        openPopup?.dismiss()
+        val column =
+            LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(px(6), px(6), px(6), px(6))
+            }
+        val ink = 0xFF1D1D1F.toInt()
+        val muted = 0xB36E6E73.toInt()
+        for ((labelRes, action) in items) {
+            val row =
+                TextView(activity).apply {
+                    text = activity.getString(labelRes)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                    setTextColor(if (action == null) muted else ink)
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(px(16), px(9), px(24), px(9))
+                    if (action != null) {
+                        setOnClickListener {
+                            openPopup?.dismiss()
+                            GlobalKeys.handler(action)
+                        }
+                    }
+                }
+            column.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        }
+        val popup =
+            PopupWindow(column, LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT, true)
+                .apply {
+                    setBackgroundDrawable(
+                        GradientDrawable().apply {
+                            setColor(0xF2FFFFFF.toInt())
+                            cornerRadius = px(12).toFloat()
+                            setStroke(px(1), 0x33000000)
+                        },
+                    )
+                    elevation = px(8).toFloat()
+                    isOutsideTouchable = true
+                    setOnDismissListener {
+                        openPopup = null
+                        anchor.background = null
+                    }
+                }
+        anchor.background =
+            GradientDrawable().apply {
+                setColor(0x33000000)
+                cornerRadius = px(5).toFloat()
+            }
+        popup.showAsDropDown(anchor, 0, px(3))
+        openPopup = popup
     }
 
     private fun build(activity: AppCompatActivity, density: Float): LinearLayout {
@@ -100,18 +203,12 @@ object MiDeskTopBar {
             )
         }
 
-        val brand = label(activity.getString(R.string.midesk_brand), bold = true)
-        addWithMargin(bar, brand, 0)
-        val menus =
-            listOf(
-                R.string.midesk_menu_file,
-                R.string.midesk_menu_edit,
-                R.string.midesk_menu_view,
-                R.string.midesk_menu_window,
-                R.string.midesk_menu_help,
-            )
-        for (menu in menus) {
-            addWithMargin(bar, label(activity.getString(menu)), 12)
+        var first = true
+        for ((labelRes, items) in MENUS) {
+            val anchor = label(activity.getString(labelRes), bold = labelRes == R.string.midesk_brand)
+            anchor.setOnClickListener { showMenu(activity, anchor, items, px) }
+            addWithMargin(bar, anchor, if (first) 0 else 12)
+            first = false
         }
 
         bar.addView(

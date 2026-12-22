@@ -8,4 +8,18 @@
     <string name="midesk_menu_help">Ajuda</string>
     <string name="midesk_status_wifi">Wi-Fi</string>
     <string name="midesk_status_battery">%1$d%%</string>
+    <string name="midesk_item_settings">Configurações</string>
+    <string name="midesk_item_linux">Configurações do Linux</string>
+    <string name="midesk_item_coding_agents">Agentes de codificação</string>
+    <string name="midesk_item_terminal">Terminal</string>
+    <string name="midesk_item_files">Arquivos</string>
+    <string name="midesk_item_cut">Cortar</string>
+    <string name="midesk_item_copy">Copiar</string>
+    <string name="midesk_item_paste">Colar</string>
+    <string name="midesk_item_fullscreen">Tela cheia</string>
+    <string name="midesk_item_show_desktop">Mostrar área de trabalho</string>
+    <string name="midesk_item_minimize">Minimizar</string>
+    <string name="midesk_item_zoom">Zoom</string>
+    <string name="midesk_item_close">Fechar</string>
+    <string name="midesk_item_about">Sobre o MiDesk</string>
 </resources>
