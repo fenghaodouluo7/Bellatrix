@@ -21,7 +21,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Bel
 - The window clips its content to that rounded background (`FloatingLayout.clipToOutline`), so the title bar and file list follow the corner instead of drawing square over a rounded edge.
 - The three window controls sit at the top-left as small round dots in macOS order — red close, yellow minimize, green zoom: every window's title bar (explorer, settings, image, webapp and the browser frame) leads with them, and `look.toml` paints each as an 18 dp circle in the palette color.
 - The Windows-style tray at the bottom right (overflow chevron, tray icons, clock) is hidden; the menu bar's Wi-Fi and battery items open the action center and its clock opens the calendar instead.
-- The desktop starts empty: the stock seed (This PC, UiInstaller and UiBrowser icons) no longer appears when the saved list is empty, and the date/weather and system-info widgets are not seeded — a fresh install is clean wallpaper behind the Dock.
+- The desktop starts empty: the stock seed (This PC, UiInstaller and UiBrowser icons) no longer appears when the saved list is empty, and none of the home tile widgets (date/weather, system info, terminal, koi pond, owl) are seeded — a fresh install is clean wallpaper behind the Dock; add tiles back from the widget market when wanted.
 
 ### Fixed
 - `look.toml`'s `[palette]` never loaded: the TOML reader flattens a section's keys to `palette.<name>`, but `NativeUiSpec.parse` only looked for a nested table, so every palette name failed and the color properties of the Dock pill, Start Menu panel and window title bar were dropped. The flattened keys are read now.
