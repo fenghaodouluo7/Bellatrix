@@ -12,6 +12,7 @@ import android.view.ViewGroup
 import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.bellatrixos.R
 
 /**
  * The MiDesk Dock list. Icons swell under a pressed finger or a mouse cursor and
