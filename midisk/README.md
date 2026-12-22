@@ -34,12 +34,18 @@ are renamed so both apps can be installed at once.
   lights. Its `UI*` rule opens windows **floating at 82% × 80% with 16 dp
   gaps** (slightly above center); this is verified working — the fork's
   `UIExplorer` now applies window rules even when the window was restored
-  maximized, which is what made the stock build ignore the rule.
+  maximized, which is what made the stock build ignore the rule. Window
+  corners are rounded to 16 dp in every orientation (`app_window_radius`;
+  landscape used to be 0 dp, which is why those windows looked square).
 - **Top menu bar** — `MiDeskTopBar` overlays a thin bar above the window
   layer: MiDesk and menu labels on the left, Wi-Fi, battery and a live clock
   on the right, and the Android status bar is hidden underneath it (a swipe
-  down from the top edge still brings the system shade).
-  **Limitation:** the menu labels are visual placeholders — no dropdowns yet.
+  down from the top edge still brings the system shade). Every label opens a
+  light rounded dropdown beneath the bar: items wired to a launcher action
+  (settings, Linux settings, coding agents, terminal, files, close window)
+  run it through `GlobalKeys.handler`; cut/copy/paste, full screen, show
+  desktop, minimize and zoom are shown disabled, as an unavailable macOS item
+  would be. All labels come from `strings_midesk.xml` in six locales.
 - **Keyboard** — `keys.toml` binds Super+T (terminal), Super+Shift+F (files),
   Super+Shift+S (settings), Super+Shift+A (coding agents), Super+Shift+V
   (voice), Super+Shift+L (Linux settings) and Super+W (close the focused
@@ -90,7 +96,6 @@ makes the skin nearly transparent.
 
 ## Not in this pass yet
 
-- working menu-bar dropdowns (the bar's labels are placeholders);
 - trackpad gestures, Dock magnification and auto-hide;
 - a window adaptation layer for third-party Android apps;
 - MiDesk launcher icon (the app name is already MiDesk).
