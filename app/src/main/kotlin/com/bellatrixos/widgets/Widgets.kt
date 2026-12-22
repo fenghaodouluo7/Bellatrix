@@ -680,6 +680,9 @@ class FloatingLayout @JvmOverloads constructor(c: Context, a: AttributeSet? = nu
                 as? android.graphics.drawable.GradientDrawable
                 ?: android.graphics.drawable.GradientDrawable()).also { background = it }
         foreground = I
+        // MiDesk: round the window for real — clip the title bar and content to the
+        // background's rounded outline instead of letting their square corners show.
+        clipToOutline = true
         E = androidx.core.content.ContextCompat.getColor(c, com.bellatrixos.R.color.app_dialog_border_app)
         F = c.resources.getDimensionPixelSize(com.bellatrixos.R.dimen.ui_10dp)
         G = c.resources.getDimensionPixelSize(com.bellatrixos.R.dimen.ui_1dp)
