@@ -1,5 +1,7 @@
 package com.bellatrixos
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -10,11 +12,13 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.constraintlayout.widget.ConstraintLayout
+import com.bellatrixos.widgets.FloatingLayout
 import com.bellatrixos.ui.showStatusBar
 import com.bellatrixos.ui.nativeui.GlobalKeys
 import java.text.SimpleDateFormat
@@ -55,20 +59,20 @@ object MiDeskTopBar {
                 ),
             R.string.midesk_menu_edit to
                 listOf(
-                    R.string.midesk_item_cut to null,
-                    R.string.midesk_item_copy to null,
+                    R.string.midesk_item_cut to "menu-cut",
+                    R.string.midesk_item_copy to "menu-copy",
                     R.string.midesk_item_paste to null,
                 ),
             R.string.midesk_menu_view to
                 listOf(
-                    R.string.midesk_item_fullscreen to null,
-                    R.string.midesk_item_show_desktop to null,
+                    R.string.midesk_item_fullscreen to "menu-fullscreen",
+                    R.string.midesk_item_show_desktop to "menu-show-desktop",
                 ),
             R.string.midesk_menu_window to
                 listOf(
-                    R.string.midesk_item_minimize to null,
-                    R.string.midesk_item_zoom to null,
-                    R.string.midesk_item_close to "close",
+                    R.string.midesk_item_minimize to "menu-minimize",
+                    R.string.midesk_item_zoom to "menu-zoom",
+                    R.string.midesk_item_close to "menu-close",
                 ),
             R.string.midesk_menu_help to
                 listOf(
@@ -125,7 +129,7 @@ object MiDeskTopBar {
                     if (action != null) {
                         setOnClickListener {
                             openPopup?.dismiss()
-                            GlobalKeys.handler(action)
+                            handleAction(activity, action)
                         }
                     }
                 }
@@ -155,6 +159,66 @@ object MiDeskTopBar {
             }
         popup.showAsDropDown(anchor, 0, px(3))
         openPopup = popup
+    }
+
+    /**
+     * The menu bar's own actions: window management drives the focused window's title-bar
+     * buttons — exactly what clicking them does — and the edit items act on the focused
+     * field's selection. Everything else goes to Runtime's global actions.
+     */
+    private fun handleAction(activity: AppCompatActivity, action: String): Boolean =
+        when (action) {
+            "menu-minimize" -> clickFocused(activity, R.id.btn_minimize)
+            "menu-zoom", "menu-fullscreen" -> clickFocused(activity, R.id.btn_resize)
+            "menu-close" -> clickFocused(activity, R.id.btn_close) || GlobalKeys.handler("close")
+            "menu-show-desktop" -> {
+                val windows = windows(activity)
+                windows.forEach { it.findViewById<View>(R.id.btn_minimize)?.performClick() }
+                windows.isNotEmpty()
+            }
+            "menu-copy" -> copySelection(activity, cut = false)
+            "menu-cut" -> copySelection(activity, cut = true)
+            else -> GlobalKeys.handler(action)
+        }
+
+    /** Every native window on the layer. */
+    private fun windows(activity: AppCompatActivity): List<FloatingLayout> {
+        val layer = activity.findViewById<ViewGroup>(R.id.apps_window) ?: return emptyList()
+        val found = ArrayList<FloatingLayout>()
+        fun walk(view: View) {
+            if (view is FloatingLayout) found.add(view)
+            if (view is ViewGroup) for (i in 0 until view.childCount) walk(view.getChildAt(i))
+        }
+        walk(layer)
+        return found
+    }
+
+    /** The window that owns focus (its title-bar buttons act on it); topmost otherwise. */
+    private fun focusedWindow(activity: AppCompatActivity): FloatingLayout? {
+        val all = windows(activity)
+        return all.lastOrNull { it.B } ?: all.lastOrNull()
+    }
+
+    private fun clickFocused(activity: AppCompatActivity, id: Int): Boolean {
+        val button = focusedWindow(activity)?.findViewById<View>(id) ?: return false
+        button.performClick()
+        return true
+    }
+
+    /** Copies the focused field's selection to the clipboard, clearing it for cut. */
+    private fun copySelection(activity: AppCompatActivity, cut: Boolean): Boolean {
+        val view = activity.currentFocus as? TextView ?: return false
+        val start = view.selectionStart
+        val end = view.selectionEnd
+        if (start < 0 || end <= start) return false
+        val text = view.text.subSequence(start, end).toString()
+        val clipboard = activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText(null, text))
+        if (cut && view is EditText) {
+            view.text.replace(start, end, "")
+            view.setSelection(start)
+        }
+        return true
     }
 
     private fun build(activity: AppCompatActivity, density: Float): LinearLayout {
