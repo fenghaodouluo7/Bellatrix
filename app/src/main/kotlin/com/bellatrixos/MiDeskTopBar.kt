@@ -34,6 +34,11 @@ object MiDeskTopBar {
     private const val TAG = "midesk_top_bar"
     private const val BAR_HEIGHT_DP = 24
 
+    /** Set once the bar is on screen; the launcher's own code shows the status bar again on resume and focus. */
+    @Volatile
+    var isAttached: Boolean = false
+        private set
+
     /** Menu label -> items; an item's action is one of Runtime's global actions, or null when unavailable. */
     private val MENUS: List<Pair<Int, List<Pair<Int, String?>>>> =
         listOf(
@@ -90,6 +95,7 @@ object MiDeskTopBar {
                 }
             }
         }
+        isAttached = true
         showStatusBar(activity, false)
     }
 

@@ -1468,7 +1468,6 @@ class MainActivity : AppCompatActivity(), MainActivityIn, OnVolumeChangeListener
 
     override fun onResume() {
         super.onResume()
-        com.bellatrixos.ui.showStatusBar(this, false)
         asks.resumed((application as App).runtime)
         if (Global.c != 0 && this.V == 2) {
             val view = this.Y
@@ -1476,6 +1475,8 @@ class MainActivity : AppCompatActivity(), MainActivityIn, OnVolumeChangeListener
                 Navigation.a(Global.f4837d, view!!, Global.g)
             }
         }
+        // Navigation.a shows the system bars again; MiDesk's menu bar owns the top edge.
+        if (MiDeskTopBar.isAttached) com.bellatrixos.ui.showStatusBar(this, false)
         val wallpaperVideoManager = this.l1
         wallpaperVideoManager?.a()
     }
@@ -1664,6 +1665,8 @@ class MainActivity : AppCompatActivity(), MainActivityIn, OnVolumeChangeListener
             val view = this.Y
             if (this.V == 2) {
                 Navigation.a(Global.f4837d, view!!, z2)
+                // Same as onResume: undo the status bar this call just showed while MiDesk's bar is up.
+                if (MiDeskTopBar.isAttached) com.bellatrixos.ui.showStatusBar(this, false)
             }
         }
     }
