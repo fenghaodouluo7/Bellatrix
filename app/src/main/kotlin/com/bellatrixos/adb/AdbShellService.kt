@@ -60,6 +60,21 @@ class AdbShellService : IAdbShellService.Stub() {
         }
     }
 
+    override fun run(cmd: String): String {
+        return try {
+            val process =
+                ProcessBuilder("sh", "-c", cmd)
+                    .redirectErrorStream(true)
+                    .start()
+            val output = process.inputStream.bufferedReader().use { it.readText() }
+            process.waitFor()
+            output.take(4000)
+        } catch (t: Throwable) {
+            Log.w(TAG, "shell run failed: $cmd", t)
+            ""
+        }
+    }
+
     private companion object {
         const val TAG = "AdbShellService"
     }

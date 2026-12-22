@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import rikka.shizuku.Shizuku
+import com.bellatrixos.MiDeskTopBar
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** How much shell privilege Shizuku/Sui has given this app. */
@@ -233,6 +234,7 @@ class AdbBridge {
         user: android.os.UserHandle,
         fallback: () -> Unit,
     ) {
+        MiDeskTopBar.recordRecent(component)
         if (user != android.os.Process.myUserHandle()) {
             fallback()
             return
@@ -249,6 +251,63 @@ class AdbBridge {
             return
         }
         fallback()
+    }
+
+    /**
+     * Runs one shell command (menu-bar sleep/shutdown, control-centre toggles, screenshots)
+     * and hands its combined output to [onResult] on the main thread; empty when unavailable.
+     */
+    fun runShell(
+        context: Context,
+        cmd: String,
+        onResult: (String) -> Unit,
+    ) {
+        if (!ready) {
+            onResult("")
+            return
+        }
+        val args =
+            Shizuku.UserServiceArgs(ComponentName(context.packageName, AdbShellService::class.java.name))
+                .daemon(false)
+                .processNameSuffix("adb")
+                .version(1)
+        val done = AtomicBoolean(false)
+        val main = Handler(Looper.getMainLooper())
+        lateinit var connection: ServiceConnection
+
+        fun finish(output: String, unbind: Boolean) {
+            if (!done.compareAndSet(false, true)) return
+            main.post {
+                onResult(output)
+                if (unbind) runCatching { Shizuku.unbindUserService(args, connection, true) }
+            }
+        }
+
+        connection =
+            object : ServiceConnection {
+                override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+                    if (binder == null) {
+                        finish("", true)
+                        return
+                    }
+                    Thread {
+                        val output =
+                            runCatching { IAdbShellService.Stub.asInterface(binder).run(cmd) }
+                                .getOrDefault("")
+                        finish(output, true)
+                    }.start()
+                }
+
+                override fun onServiceDisconnected(name: ComponentName?) {
+                    finish("", false)
+                }
+            }
+        try {
+            Shizuku.bindUserService(args, connection)
+        } catch (t: Throwable) {
+            Log.w(TAG, "could not start the shell service", t)
+            finish("", false)
+        }
     }
 
     private companion object {

@@ -10,4 +10,7 @@ interface IAdbShellService {
 
     /** Starts the component in a freeform window as the shell. Returns the `am` exit code. */
     int startFreeform(String component) = 2;
+
+    /** Runs one shell command (MiDesk's own menu actions); returns its combined output. */
+    String run(String cmd) = 3;
 }
