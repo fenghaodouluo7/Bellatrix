@@ -61,6 +61,27 @@ jobs:
       - name: Cache Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Prepare stable MiDesk signing
+        env:
+          KEYSTORE_B64: ${{ secrets.MIDESK_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.MIDESK_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.MIDESK_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.MIDESK_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            mkdir -p tools
+            printf '%s' "$KEYSTORE_B64" | base64 --decode > tools/midesk.p12
+            {
+              echo "ANDROID_KEYSTORE_FILE=tools/midesk.p12"
+              echo "ANDROID_KEYSTORE_PASSWORD=$STORE_PASSWORD"
+              echo "ANDROID_KEY_ALIAS=$KEY_ALIAS"
+              echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+            echo "Using the stable MiDesk keystore."
+          else
+            echo "::warning::MIDESK_KEYSTORE_* secret missing; this build uses the per-run debug key, so installing it over the previous build needs a reinstall."
+          fi
+
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 

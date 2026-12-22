@@ -88,6 +88,12 @@ android {
                 storePassword = signingStorePassword!!
                 keyAlias = signingKeyAlias!!
                 keyPassword = signingKeyPassword!!
+                // Gradle would guess JKS; the MiDesk test keystore is a .p12.
+                if (signingStoreFile!!.extension.equals("p12", ignoreCase = true) ||
+                    signingStoreFile!!.extension.equals("pfx", ignoreCase = true)
+                ) {
+                    storeType = "PKCS12"
+                }
             }
         }
     }
@@ -95,6 +101,12 @@ android {
     buildTypes {
         getByName("debug") {
             isMinifyEnabled = false
+            // With a keystore configured, debug builds sign with it too: the MiDesk
+            // side-by-side test APK then updates over the previous build instead of
+            // failing with a signature mismatch (-7).
+            if (hasReleaseKeystore) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
         getByName("release") {
             signingConfig = if (hasReleaseKeystore) {
