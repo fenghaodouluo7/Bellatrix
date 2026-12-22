@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MiDesk: the traffic-light dot itself. The button frame is larger for touch; this
+     18 dp circle is all that shows, tinted red/yellow/green by the look rules. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="18.0dp" android:height="18.0dp"
+    android:viewportWidth="18" android:viewportHeight="18">
+    <path
+        android:fillColor="#FFB0B0B0"
+        android:pathData="M9,0C13.97,0 18,4.03 18,9C18,13.97 13.97,18 9,18C4.03,18 0,13.97 0,9C0,4.03 4.03,0 9,0Z" />
+</vector>

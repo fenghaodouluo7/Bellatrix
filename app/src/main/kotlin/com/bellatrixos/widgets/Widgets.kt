@@ -1293,10 +1293,7 @@ open class UITitleBar @JvmOverloads constructor(c: Context, a: AttributeSet? = n
         findViewById<View>(com.bellatrixos.R.id.title_bar)?.setOnTouchListener(listener)
     }
     override fun setResizeBtn(i2: Int) {
-        x.setImageResource(
-            if (i2 == 0) com.bellatrixos.R.drawable.app_title_ic_resize_15
-            else com.bellatrixos.R.drawable.app_title_ic_restore_15
-        )
+        // MiDesk: the green dot stays a dot on maximize, like the macOS traffic light.
     }
     override fun setResizeBtnEnable(z: Boolean) { x.isEnabled = z }
     override fun setResizeBtnListener(listener: OnClickListener?) { x.setOnClickListener(listener) }
@@ -1367,10 +1364,7 @@ class UITitleBarApp @JvmOverloads constructor(c: Context, a: AttributeSet? = nul
     override fun setOnDragListener(listener: OnTouchListener?) { v.setOnTouchListener(listener) }
     fun setReloadBtnListener(listener: OnClickListener?) { A.setOnClickListener(listener) }
     override fun setResizeBtn(i2: Int) {
-        z.setImageResource(
-            if (i2 == 0) com.bellatrixos.R.drawable.app_title_ic_resize_15
-            else com.bellatrixos.R.drawable.app_title_ic_restore_15
-        )
+        // MiDesk: the green dot stays a dot on maximize, like the macOS traffic light.
     }
     override fun setResizeBtnListener(listener: OnClickListener?) { z.setOnClickListener(listener) }
     fun setSettingsBtnListener(listener: OnClickListener?) { B.setOnClickListener(listener) }
@@ -1420,10 +1414,7 @@ class UITitleBarImage @JvmOverloads constructor(c: Context, a: AttributeSet? = n
     override fun setOnDragListener(listener: OnTouchListener?) { v.setOnTouchListener(listener) }
     fun setPrintBtnListener(listener: OnClickListener?) { A.setOnClickListener(listener) }
     override fun setResizeBtn(i2: Int) {
-        y.setImageResource(
-            if (i2 == 0) com.bellatrixos.R.drawable.app_title_ic_resize_15
-            else com.bellatrixos.R.drawable.app_title_ic_restore_15
-        )
+        // MiDesk: the green dot stays a dot on maximize, like the macOS traffic light.
     }
     override fun setResizeBtnListener(listener: OnClickListener?) { y.setOnClickListener(listener) }
     fun setRotateBtnListener(listener: OnClickListener?) { z.setOnClickListener(listener) }
@@ -1486,10 +1477,7 @@ open class UITitleBarSearch @JvmOverloads constructor(c: Context, a: AttributeSe
     override fun setMinimizeBtnListener(listener: OnClickListener?) { y.setOnClickListener(listener) }
     override fun setOnDragListener(listener: OnTouchListener?) { v.setOnTouchListener(listener) }
     override fun setResizeBtn(i2: Int) {
-        z.setImageResource(
-            if (i2 == 0) com.bellatrixos.R.drawable.app_title_ic_resize_15
-            else com.bellatrixos.R.drawable.app_title_ic_restore_15
-        )
+        // MiDesk: the green dot stays a dot on maximize, like the macOS traffic light.
     }
     override fun setResizeBtnListener(listener: OnClickListener?) { z.setOnClickListener(listener) }
     override fun setTitle(str: String?) { u.text = str }
