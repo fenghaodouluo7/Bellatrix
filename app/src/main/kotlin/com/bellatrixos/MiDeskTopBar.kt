@@ -5,8 +5,12 @@ import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.media.AudioManager
 import android.os.BatteryManager
 import android.os.Handler
 import android.os.Looper
@@ -18,10 +22,12 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.PopupWindow
+import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.ContextCompat
 import com.bellatrixos.adb.AdbBridge
 import com.bellatrixos.widgets.FloatingLayout
 import com.bellatrixos.ui.showStatusBar
@@ -222,7 +228,7 @@ object MiDeskTopBar {
             column.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         }
         val popup =
-            PopupWindow(column, LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT, true)
+            PopupWindow(column, px(280), LinearLayout.LayoutParams.WRAP_CONTENT, true)
                 .apply {
                     setBackgroundDrawable(
                         GradientDrawable().apply {
@@ -475,7 +481,15 @@ object MiDeskTopBar {
 
         var first = true
         for ((labelRes, items) in MENUS) {
-            val anchor = label(activity.getString(labelRes), bold = labelRes == R.string.midesk_brand)
+            val anchor =
+                label(activity.getString(labelRes).removePrefix("● "), bold = labelRes == R.string.midesk_brand)
+            if (labelRes == R.string.midesk_brand) {
+                // The brand mark: the black Xiaomi "mi" logo instead of a plain dot.
+                anchor.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    ContextCompat.getDrawable(activity, R.drawable.midesk_mi_logo), null, null, null,
+                )
+                anchor.compoundDrawablePadding = px(6)
+            }
             anchor.setOnClickListener { showMenu(activity, anchor, items, px) }
             addWithMargin(bar, anchor, if (first) 0 else 12)
             first = false
@@ -486,20 +500,40 @@ object MiDeskTopBar {
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f),
         )
 
+        // The right cluster follows the reference: weather, sound, Wi-Fi, battery
+        // (icon with a bolt while charging, percentage to its right), the control
+        // centre button, then the clock.
+        val weather = label("")
+        val sound = label("")
         val net = label(activity.getString(R.string.midesk_status_wifi))
-        val battery = label("")
+        val batteryPercent = label("")
+        val batteryIcon = BatteryIcon(activity)
+        val batteryBox =
+            LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                addView(batteryIcon, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+                addView(batteryPercent, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = px(3) })
+            }
+        val controlCentre = label("▦")
         val clock = label("")
-        // The status cluster opens MiDesk's control centre; the clock still shows the calendar.
         val openControlCentre =
             View.OnClickListener { anchor -> MiDeskControlCenter.show(activity, anchor) }
+        weather.setOnClickListener { MiDeskWeather.showPanel(activity, it) }
+        sound.setOnClickListener { soundPopover(activity, it) }
         net.setOnClickListener(openControlCentre)
-        battery.setOnClickListener(openControlCentre)
+        batteryBox.setOnClickListener(openControlCentre)
+        controlCentre.setOnClickListener(openControlCentre)
         clock.setOnClickListener { activity.findViewById<View>(R.id.btn_calendar)?.performClick() }
-        addWithMargin(bar, net, 0)
-        addWithMargin(bar, battery, 12)
+        addWithMargin(bar, weather, 0)
+        addWithMargin(bar, sound, 12)
+        addWithMargin(bar, net, 12)
+        addWithMargin(bar, batteryBox, 12)
+        addWithMargin(bar, controlCentre, 10)
         addWithMargin(bar, clock, 12)
 
         val batteryManager = activity.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
+        val audio = activity.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
         val handler = Handler(Looper.getMainLooper())
         val update =
             object : Runnable {
@@ -508,11 +542,22 @@ object MiDeskTopBar {
                         batteryManager
                             ?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
                             ?.takeIf { it in 0..100 }
-                    battery.text = percent?.let { activity.getString(R.string.midesk_status_battery, it) }.orEmpty()
+                    batteryIcon.level = (percent ?: 100) / 100f
+                    batteryIcon.charging = batteryManager?.isCharging == true
+                    batteryIcon.invalidate()
+                    batteryPercent.text = percent?.let { activity.getString(R.string.midesk_status_battery, it) }.orEmpty()
+                    if (audio != null) {
+                        val volume =
+                            audio.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 /
+                                audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+                        sound.text = "\u266A $volume%"
+                    }
+                    weather.text = MiDeskWeather.statusText(activity)
                     clock.text = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
                     handler.postDelayed(this, 30_000L)
                 }
             }
+        MiDeskWeather.ensure(activity) { weather.text = MiDeskWeather.statusText(activity) }
         bar.addOnAttachStateChangeListener(
             object : View.OnAttachStateChangeListener {
                 override fun onViewAttachedToWindow(v: View) {
@@ -525,5 +570,94 @@ object MiDeskTopBar {
             },
         )
         return bar
+    }
+
+    /** The sound popover: a compact volume slider under the sound item. */
+    private fun soundPopover(activity: AppCompatActivity, anchor: View) {
+        val px = { dp: Int -> (dp * activity.resources.displayMetrics.density).toInt() }
+        val audio = activity.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val panel =
+            LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(px(14), px(12), px(14), px(12))
+                background =
+                    GradientDrawable().apply {
+                        setColor(0xF2FFFFFF.toInt())
+                        cornerRadius = px(12).toFloat()
+                    }
+            }
+        panel.addView(
+            TextView(activity).apply {
+                text = activity.getString(R.string.midesk_cc_volume)
+                setTextColor(0xFF1D1D1F.toInt())
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            },
+        )
+        val bar =
+            SeekBar(activity).apply {
+                max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+                progress = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+                setOnSeekBarChangeListener(
+                    object : SeekBar.OnSeekBarChangeListener {
+                        override fun onProgressChanged(sb: SeekBar?, value: Int, fromUser: Boolean) {
+                            if (fromUser) audio.setStreamVolume(AudioManager.STREAM_MUSIC, value, 0)
+                        }
+
+                        override fun onStartTrackingTouch(sb: SeekBar?) {}
+                        override fun onStopTrackingTouch(sb: SeekBar?) {}
+                    },
+                )
+            }
+        panel.addView(bar, LinearLayout.LayoutParams(px(220), LinearLayout.LayoutParams.WRAP_CONTENT))
+        PopupWindow(panel, LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT, true)
+            .showAsDropDown(anchor, -px(40), px(4))
+    }
+
+    /** A small drawn battery: outline, level fill and a bolt while charging. */
+    private class BatteryIcon(context: Context) : View(context) {
+        var level: Float = 1f
+        var charging: Boolean = false
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        init {
+            val d = resources.displayMetrics.density
+            layoutParams = LinearLayout.LayoutParams((25 * d).toInt(), (12 * d).toInt())
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            val w = width.toFloat()
+            val h = height.toFloat()
+            val r = h * 0.28f
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = h * 0.10f
+            paint.color = inkColor
+            canvas.drawRoundRect(h * 0.10f, h * 0.10f, w - h * 0.42f, h * 0.90f, r, r, paint)
+            paint.style = Paint.Style.FILL
+            canvas.drawRoundRect(w - h * 0.34f, h * 0.32f, w - h * 0.10f, h * 0.68f, h * 0.12f, h * 0.12f, paint)
+            val left = h * 0.22f
+            val right = w - h * 0.54f
+            val fill = (right - left) * level.coerceIn(0f, 1f)
+            if (fill > 1f) {
+                canvas.drawRoundRect(left, h * 0.22f, left + fill, h * 0.78f, r * 0.6f, r * 0.6f, paint)
+            }
+            if (charging) {
+                val cx = (left + right) / 2f
+                val bw = h * 0.5f
+                val bh = h * 0.62f
+                val bolt = Path()
+                bolt.moveTo(cx + bw * 0.18f, h * 0.5f - bh / 2f)
+                bolt.lineTo(cx - bw * 0.42f, h * 0.5f + bh * 0.10f)
+                bolt.lineTo(cx - bw * 0.06f, h * 0.5f + bh * 0.10f)
+                bolt.lineTo(cx - bw * 0.18f, h * 0.5f + bh / 2f)
+                bolt.lineTo(cx + bw * 0.42f, h * 0.5f - bh * 0.10f)
+                bolt.lineTo(cx + bw * 0.06f, h * 0.5f - bh * 0.10f)
+                bolt.close()
+                paint.color = 0xFFFFFFFF.toInt()
+                canvas.drawPath(bolt, paint)
+                paint.color = inkColor
+            }
+        }
+
+        private val inkColor = 0xFF1D1D1F.toInt()
     }
 }

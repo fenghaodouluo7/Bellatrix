@@ -43,4 +43,9 @@
     <string name="midesk_cc_volume">Sound</string>
     <string name="midesk_cc_on">On</string>
     <string name="midesk_cc_off">Off</string>
+
+    <string name="midesk_weather_open">Open \"Weather\"</string>
+    <string name="midesk_weather_location">My Location</string>
+    <string name="midesk_weather_hi">H</string>
+    <string name="midesk_weather_lo">L</string>
 </resources>

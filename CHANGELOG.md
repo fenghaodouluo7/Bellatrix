@@ -19,6 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Bel
 - A macOS-style Control Centre opens from the status cluster (Wi-Fi / battery): Wi-Fi, Bluetooth and Focus toggles, the media transport card, Screenshot / Lock / Display quick buttons and brightness and volume sliders. Toggles ordinary apps cannot flip run as the shell through Shizuku.
 - The Dock magnifies like the macOS one: dragging a finger or hovering a mouse swells the icons under the pointer and shows the app's name in a bubble above the peak icon (`MagnifyRecyclerView`, which sees every touch — the previous `OnTouchListener` never fired because the items consume their own events).
 - Dock icons are 36 dp in landscape with round "running" dots under the open apps, matching the reference Dock.
+- The menu bar's right cluster follows the reference: a weather item with its detail panel (place, current, hi/lo and an hourly strip from Open-Meteo), a sound item with a compact volume popover, Wi-Fi, a drawn battery icon with a bolt while charging and the percentage to its right, and the Control Centre button beside it. The brand mark and the Dock's Start icon are the black Xiaomi "mi" logo.
 
 ### Improved
 - Windows are rounded to 16 dp in every orientation; `values-land` used to force `app_window_radius` to 0 dp, which is why landscape windows had square corners.
@@ -26,6 +27,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Bel
 - The window clips its content to that rounded background (`FloatingLayout.clipToOutline`), so the title bar and file list follow the corner instead of drawing square over a rounded edge.
 - That clip is now driven from `look.toml` too: every window container's rule rebuilds its background through `NativeUiLook`, which also sets the outline provider and clip — the path verified to render truly round corners on device, where the constructor's clip alone left them square.
 - The traffic-light buttons keep their finger-sized frames (26–38 dp) with the 18 dp dot drawn inside: the look rules now only tint the dot, where they used to shrink every button to 18 dp and made close/minimize easy to miss. The green dot also stays a dot on maximize, like the macOS traffic light.
+- Dock magnification now covers the Start button as well and grows past the pill: the Dock row and list no longer clip their children.
+- The Apple-menu dropdown has a fixed, comfortable width instead of stretching across half the screen.
+- The Control Centre cards are liquid-glass: translucent white with light inner strokes.
 - The three window controls sit at the top-left as small round dots in macOS order — red close, yellow minimize, green zoom: every window's title bar (explorer, settings, image, webapp and the browser frame) leads with them, and `look.toml` paints each as an 18 dp circle in the palette color.
 - The Windows-style tray at the bottom right (overflow chevron, tray icons, clock) is hidden; the menu bar's Wi-Fi and battery items open the action center and its clock opens the calendar instead.
 - The desktop starts empty: the stock seed (This PC, UiInstaller and UiBrowser icons) no longer appears when the saved list is empty, and none of the home tile widgets (date/weather, system info, terminal, koi pond, owl) are seeded — a fresh install is clean wallpaper behind the Dock; add tiles back from the widget market when wanted.

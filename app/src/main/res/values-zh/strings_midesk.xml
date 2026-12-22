@@ -43,4 +43,9 @@
     <string name="midesk_cc_volume">声音</string>
     <string name="midesk_cc_on">打开</string>
     <string name="midesk_cc_off">关闭</string>
+
+    <string name="midesk_weather_open">打开“天气”</string>
+    <string name="midesk_weather_location">我的位置</string>
+    <string name="midesk_weather_hi">最高</string>
+    <string name="midesk_weather_lo">最低</string>
 </resources>

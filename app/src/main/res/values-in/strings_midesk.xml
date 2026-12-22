@@ -43,4 +43,9 @@
     <string name="midesk_cc_volume">Suara</string>
     <string name="midesk_cc_on">Aktif</string>
     <string name="midesk_cc_off">Nonaktif</string>
+
+    <string name="midesk_weather_open">Buka \"Cuaca\"</string>
+    <string name="midesk_weather_location">Lokasi saya</string>
+    <string name="midesk_weather_hi">Maks</string>
+    <string name="midesk_weather_lo">Min</string>
 </resources>

@@ -43,4 +43,9 @@
     <string name="midesk_cc_volume">Ton</string>
     <string name="midesk_cc_on">Ein</string>
     <string name="midesk_cc_off">Aus</string>
+
+    <string name="midesk_weather_open">„Wetter“ öffnen</string>
+    <string name="midesk_weather_location">Mein Standort</string>
+    <string name="midesk_weather_hi">Max</string>
+    <string name="midesk_weather_lo">Min</string>
 </resources>

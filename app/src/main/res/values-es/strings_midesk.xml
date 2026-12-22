@@ -43,4 +43,9 @@
     <string name="midesk_cc_volume">Sonido</string>
     <string name="midesk_cc_on">Activado</string>
     <string name="midesk_cc_off">Desactivado</string>
+
+    <string name="midesk_weather_open">Abrir \"El tiempo\"</string>
+    <string name="midesk_weather_location">Mi ubicación</string>
+    <string name="midesk_weather_hi">Máx</string>
+    <string name="midesk_weather_lo">Mín</string>
 </resources>

@@ -43,4 +43,9 @@
     <string name="midesk_cc_volume">Som</string>
     <string name="midesk_cc_on">Ligado</string>
     <string name="midesk_cc_off">Desligado</string>
+
+    <string name="midesk_weather_open">Abrir \"Meteorologia\"</string>
+    <string name="midesk_weather_location">A minha localização</string>
+    <string name="midesk_weather_hi">Máx</string>
+    <string name="midesk_weather_lo">Mín</string>
 </resources>
