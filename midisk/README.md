@@ -25,18 +25,21 @@ are renamed so both apps can be installed at once.
   now refresh the visible taskbar immediately (`TaskBarStore.changed` hands
   the list to the adapter) instead of waiting for a restart.
   **Limitation:** the native outer taskbar still spans the full width
-  (transparent); the separate left quick button and right system tray sit
-  outside the pill.
+  (transparent) and the separate left quick button sits outside it; the
+  Windows-style right tray is hidden entirely (`taskbar_actions`), with its
+  actions moved to the menu bar's status items.
 - **Start menu** — `look.toml` styles the real Start Menu as a light, rounded
   Spotlight-like panel with a grey search field.
 - **Windows** — `look.toml` gives native windows a light glass title bar and
-  colors the minimize/resize/close glyphs yellow/green/red like macOS traffic
-  lights. Its `UI*` rule opens windows **floating at 82% × 80% with 16 dp
+  paints the three controls as round dots at the top-left in macOS order:
+  red close, yellow minimize, green zoom (18 dp circles; `ui_app_titlebar.xml`
+  is reordered to match). Its `UI*` rule opens windows **floating at 82% × 80% with 16 dp
   gaps** (slightly above center); this is verified working — the fork's
   `UIExplorer` now applies window rules even when the window was restored
   maximized, which is what made the stock build ignore the rule. Window
   corners are rounded to 16 dp in every orientation (`app_window_radius`;
-  landscape used to be 0 dp, which is why those windows looked square).
+  landscape used to be 0 dp) and `FloatingLayout.clipToOutline` clips the
+  title bar and content to that outline, so the corners are truly round.
 - **Top menu bar** — `MiDeskTopBar` overlays a thin bar above the window
   layer: MiDesk and menu labels on the left, Wi-Fi, battery and a live clock
   on the right, and the Android status bar is hidden underneath it (a swipe
@@ -45,7 +48,9 @@ are renamed so both apps can be installed at once.
   (settings, Linux settings, coding agents, terminal, files, close window)
   run it through `GlobalKeys.handler`; cut/copy/paste, full screen, show
   desktop, minimize and zoom are shown disabled, as an unavailable macOS item
-  would be. All labels come from `strings_midesk.xml` in six locales.
+  would be. All labels come from `strings_midesk.xml` in six locales. The
+  Wi-Fi and battery items open the action center and the clock opens the
+  calendar, since the bottom-right tray is hidden.
 - **Keyboard** — `keys.toml` binds Super+T (terminal), Super+Shift+F (files),
   Super+Shift+S (settings), Super+Shift+A (coding agents), Super+Shift+V
   (voice), Super+Shift+L (Linux settings) and Super+W (close the focused

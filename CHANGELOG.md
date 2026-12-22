@@ -18,6 +18,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Bel
 ### Improved
 - Windows are rounded to 16 dp in every orientation; `values-land` used to force `app_window_radius` to 0 dp, which is why landscape windows had square corners.
 - The MiDesk debug workflow signs with a stable keystore from repository secrets instead of the per-run Android debug key, so a new build installs as an update over the previous one instead of failing with a signature mismatch.
+- The window clips its content to that rounded background (`FloatingLayout.clipToOutline`), so the title bar and file list follow the corner instead of drawing square over a rounded edge.
+- The three window controls sit at the top-left as small round dots in macOS order — red close, yellow minimize, green zoom: `ui_app_titlebar.xml` puts them before the title and `look.toml` paints each as an 18 dp circle in the palette color.
+- The Windows-style tray at the bottom right (overflow chevron, tray icons, clock) is hidden; the menu bar's Wi-Fi and battery items open the action center and its clock opens the calendar instead.
 
 ### Fixed
 - `look.toml`'s `[palette]` never loaded: the TOML reader flattens a section's keys to `palette.<name>`, but `NativeUiSpec.parse` only looked for a nested table, so every palette name failed and the color properties of the Dock pill, Start Menu panel and window title bar were dropped. The flattened keys are read now.
