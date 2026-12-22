@@ -317,20 +317,34 @@ object NativeUiSpec {
         if (version != VERSION) problems += "version $version is not supported; rules were read as version $VERSION"
 
         val palette = linkedMapOf<String, String>()
+        fun putPalette(
+            name: String,
+            value: Any?,
+        ) {
+            val color = value as? String
+            if (color == null || hex(color) == null) {
+                problems += "palette.$name takes a #rgb, #rrggbb or #aarrggbb color"
+            } else {
+                palette[name.lowercase()] = color
+            }
+        }
         @Suppress("UNCHECKED_CAST")
         val paletteTable = table["palette"] as? Map<*, *>
         if (paletteTable != null) {
             for ((key, value) in paletteTable) {
                 val name = key as? String ?: continue
-                val color = value as? String
-                if (color == null || hex(color) == null) {
-                    problems += "palette.$name takes a #rgb, #rrggbb or #aarrggbb color"
-                } else {
-                    palette[name.lowercase()] = color
-                }
+                putPalette(name, value)
             }
-        } else if ("palette" in table) {
-            problems += "palette must be a table"
+        } else {
+            // The TOML reader flattens a [palette] section's keys to "palette.<name>",
+            // so a nested table is only there for an inline `palette = { ... }`.
+            var found = false
+            for ((key, value) in table) {
+                if (!key.startsWith("palette.")) continue
+                found = true
+                putPalette(key.removePrefix("palette."), value)
+            }
+            if (!found && "palette" in table) problems += "palette must be a table"
         }
 
         val rawRules: List<*> =

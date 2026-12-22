@@ -32,9 +32,15 @@ object NativeScript {
             "UISettings",
         }
 
-        -- Do not fight the user: a taskbar that already has pins is left alone.
-        if #nativeui:pins() == 0 then
-            for _, key in ipairs(dock) do
+        -- The stock launcher seeds its own three default pins before this script
+        -- runs, so an empty-list guard would skip the Dock. Pin only what is
+        -- missing and leave the user's own pins alone.
+        local pinned = {}
+        for _, key in ipairs(nativeui:pins()) do
+            pinned[key] = true
+        end
+        for _, key in ipairs(dock) do
+            if not pinned[key] then
                 nativeui:taskbar("pin", key)
             end
         end
