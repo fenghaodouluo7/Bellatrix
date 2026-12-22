@@ -225,6 +225,14 @@ object MiDeskTopBar {
         val net = label(activity.getString(R.string.midesk_status_wifi))
         val battery = label("")
         val clock = label("")
+        // The Windows-style tray is hidden in MiDesk; its actions open from these status items.
+        val openActionCenter =
+            View.OnClickListener {
+                activity.findViewById<View>(R.id.btn_action_center)?.performClick()
+            }
+        net.setOnClickListener(openActionCenter)
+        battery.setOnClickListener(openActionCenter)
+        clock.setOnClickListener { activity.findViewById<View>(R.id.btn_calendar)?.performClick() }
         addWithMargin(bar, net, 0)
         addWithMargin(bar, battery, 12)
         addWithMargin(bar, clock, 12)
