@@ -1240,6 +1240,8 @@ class MainActivity : AppCompatActivity(), MainActivityIn, OnVolumeChangeListener
         }
         // Declarative OWL skins live on the native views above, under one runtime. They do not replace home.
         OwlNativeSurfaces.attach(this)
+        // MiDesk replaces the Android status bar with a macOS-like menu bar.
+        MiDeskTopBar.attach(this)
         ViewCompat.setOnApplyWindowInsetsListener(this.f0!!, e(this))
         val bottomSheetBehaviorX = BottomSheetBehavior.from(this.H0!!)
         this.U0 = bottomSheetBehaviorX
@@ -1466,6 +1468,7 @@ class MainActivity : AppCompatActivity(), MainActivityIn, OnVolumeChangeListener
 
     override fun onResume() {
         super.onResume()
+        com.bellatrixos.ui.showStatusBar(this, false)
         asks.resumed((application as App).runtime)
         if (Global.c != 0 && this.V == 2) {
             val view = this.Y
