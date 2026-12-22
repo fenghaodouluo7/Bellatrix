@@ -1119,7 +1119,9 @@ class WidgetEngine(
             add(asset("widgets/README.md", File(dir, "README.md"), Policy.Owned))
             for (name in assets.list("widgets/docs").orEmpty()) add(asset("widgets/docs/$name", File(dir, "docs/$name"), Policy.Owned))
             for (name in assets.list("widgets/examples").orEmpty()) add(asset("widgets/examples/$name", File(dir, "examples/$name"), Policy.Seeded))
-            for (name in assets.list("widgets").orEmpty().filter { it.endsWith(".owl") }) add(asset("widgets/$name", File(dir, name), Policy.Seeded))
+            // MiDesk keeps the desktop clean: the date/weather and system-info widgets aren't seeded.
+            val clean = setOf("10-today.owl", "20-fetch.owl")
+            for (name in assets.list("widgets").orEmpty().filter { it.endsWith(".owl") && it !in clean }) add(asset("widgets/$name", File(dir, name), Policy.Seeded))
             // The Flex/Box/Anchor examples on Bellatrix's native bar, there from the first install so they can be tested.
             add(Managed.text(File(dir, HOME_BAR), Policy.Seeded) { OwlBars.homeTemplate })
             add(Managed.text(File(dir, TASKBAR_BAR), Policy.Seeded) { OwlBars.taskbarTemplate })
