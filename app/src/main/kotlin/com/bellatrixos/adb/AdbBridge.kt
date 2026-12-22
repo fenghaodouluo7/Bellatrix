@@ -39,12 +39,28 @@ class AdbBridge {
     private val onBinderDead = Shizuku.OnBinderDeadListener { status = ShellStatus.UNAVAILABLE }
     private val onPermissionResult =
         Shizuku.OnRequestPermissionResultListener { _, result ->
+            refresh()
+            // The launch that asked for the permission continues as the shell when it was
+            // granted, and in-process when it was denied — never a second dialog.
+            val launch = waiting
+            waiting = null
             if (result == PackageManager.PERMISSION_GRANTED) {
-                refresh()
+                if (launch != null) startApp(launch.context, launch.component, launch.user, launch.fallback)
             } else {
                 status = ShellStatus.PERMISSION_REQUIRED
+                launch?.fallback?.invoke()
             }
         }
+
+    /** A launch parked behind the one-time Shizuku permission dialog. */
+    private class Waiting(
+        val context: Context,
+        val component: ComponentName,
+        val user: android.os.UserHandle,
+        val fallback: () -> Unit,
+    )
+
+    @Volatile private var waiting: Waiting? = null
 
     init {
         runCatching {
@@ -225,7 +241,13 @@ class AdbBridge {
             startFreeform(context, component) { code -> if (code != 0) fallback() }
             return
         }
-        if (status == ShellStatus.PERMISSION_REQUIRED) requestPermission()
+        if (status == ShellStatus.PERMISSION_REQUIRED && runCatching { Shizuku.pingBinder() }.getOrDefault(false)) {
+            // Park this launch behind the one-time dialog: the dialog must not race the app
+            // it is about, or it opens underneath and dies unseen.
+            waiting = Waiting(context, component, user, fallback)
+            requestPermission()
+            return
+        }
         fallback()
     }
 
