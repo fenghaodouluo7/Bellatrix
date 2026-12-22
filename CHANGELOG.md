@@ -10,7 +10,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Bel
 ## [Unreleased]
 
 ### Added
-- MiDesk preset: the shipped native-ui defaults and `taskbar.owl` skin give the real Bellatrix taskbar a centered translucent glass Dock pill around Start and the pinned apps, hide its search pill, restyle the Start Menu as a dark rounded panel, give native windows a dark title bar, and bind Super shortcuts. The outer taskbar remains full-width (nearly transparent); the separate left quick button and tray stay outside the pill. A `UI*` 82% × 80% floating-window rule is included, but the installed 3.4.27 build still opened those windows full-screen, so that geometry is not validated yet. The same files live in `midisk/` so an existing install can apply them without rebuilding.
+- MiDesk, a macOS-flavoured shell preset: the shipped native-ui defaults and `taskbar.owl` skin give the real Bellatrix taskbar a centered light-glass Dock pill around Start and the pinned apps (its search pill hidden), restyle the Start Menu as a light Spotlight-like panel, open native windows as 82% × 80% floating windows with 16 dp gaps and a light glass title bar whose minimize/resize/close glyphs are colored yellow/green/red like macOS traffic lights, and bind Super shortcuts. `ui.lua` pins the usual MiDesk apps, adding only the ones missing so the stock launcher's three default pins are kept. The same files live in `midisk/` so an existing install can apply them without rebuilding.
+- `midesk-light`, now the default theme: a macOS-like light palette, with the legacy XML color scheme defaulting to day mode so the old windows (the file manager among them) render light instead of dark. Tokyo Night stays available as a dark choice.
+- A macOS-style top menu bar (`MiDeskTopBar`) overlaid above the window layer: MiDesk and menu labels at the left, Wi-Fi, battery and a live clock at the right, with the Android status bar hidden beneath it (a swipe from the top edge still shows the system shade). The menu labels are visual placeholders — no dropdowns yet.
+- The fork installs side-by-side with stock Bellatrix as `com.bellatrixos.midesk` (app name MiDesk): its dynamic-receiver permission and browser suggestion authority are renamed so both packages can be installed at once.
+
+### Fixed
+- `look.toml`'s `[palette]` never loaded: the TOML reader flattens a section's keys to `palette.<name>`, but `NativeUiSpec.parse` only looked for a nested table, so every palette name failed and the color properties of the Dock pill, Start Menu panel and window title bar were dropped. The flattened keys are read now.
+- `UIExplorer` opened full-screen even when a `window-rule` asked for `state = "floating"`: it applied window rules only when the window was already floating. Rules are applied on every open now, so the shipped 82% × 80% geometry takes effect.
+- A pin made from `ui.lua` updated prefs and `layout.toml` but not the visible taskbar, so a fresh install's Dock stayed at the stock three apps until a restart; `TaskBarStore.changed` now hands the new list to the adapter.
 
 ## [3.4.27] - 2026-12-19
 

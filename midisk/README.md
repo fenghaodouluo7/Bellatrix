@@ -4,31 +4,56 @@ MiDesk is this fork's macOS-flavoured shell for Bellatrix. It keeps Bellatrix's
 one home, taskbar, window layer and runtime; the MiDesk files change how those
 native views look and where the launcher's own windows open.
 
-## First pass
+## v0.2 (current, verified on device 2026-12-22)
 
-The three native-ui files and the taskbar OWL skin are shipped as the fork's
-defaults, so a fresh install starts as MiDesk:
+The three native-ui files, the taskbar OWL skin and the fork's Kotlin defaults
+ship together, so a fresh install starts as MiDesk. The APK installs
+side-by-side with stock Bellatrix as `com.bellatrixos.midesk` (app name
+**MiDesk**); its dynamic-receiver permission and browser suggestion authority
+are renamed so both apps can be installed at once.
 
-- **Dock** — `taskbar.owl` makes the outer taskbar bar almost transparent and
-  sets a tighter icon gap. `look.toml` paints the centered Start-button-and-app
-  row as a rounded translucent Dock pill, raises it above the bottom edge and
-  hides the taskbar search pill. `ui.lua` pins the normal MiDesk apps when the
-  taskbar has no pins yet and dims the Dock while it is touched.
-  **Limitation:** the native 3.4.27 outer taskbar still spans the full width
+- **Theme** — `midesk-light` is the built-in default (`ThemeStore`), a
+  macOS-like light palette, and the legacy XML color scheme defaults to day
+  mode, so the file manager and other old windows render light instead of
+  dark. Tokyo Night stays available as a dark choice.
+- **Dock** — `taskbar.owl` makes the outer taskbar almost transparent;
+  `look.toml` paints the centered Start-button-and-app row as a rounded light
+  glass pill (`panel = "#B3F2F2F7"`), raises it above the bottom edge and
+  hides the taskbar search pill. `ui.lua` pins the normal MiDesk apps —
+  adding only the ones missing, since the stock launcher seeds its own three
+  defaults first — and dims the Dock while it is touched. Pins made from Lua
+  now refresh the visible taskbar immediately (`TaskBarStore.changed` hands
+  the list to the adapter) instead of waiting for a restart.
+  **Limitation:** the native outer taskbar still spans the full width
   (transparent); the separate left quick button and right system tray sit
-  outside the pill. A true window-level centered Dock needs a layout change in
-  the fork.
-- **Start menu** — `look.toml` styles the real Start Menu as a dark, rounded
-  Spotlight-like panel with a lighter search field.
-- **Windows** — `look.toml` gives native Bellatrix windows a dark glass title
-  bar and colors the minimize/resize/close glyphs. It also carries a
-  `UI*` rule for 82% × 80% floating windows with 16 dp gaps. On the installed
-  3.4.27 build, windows opened on top of that rule still came out full-screen,
-  so floating geometry is present but unverified/likely needs fork work.
+  outside the pill.
+- **Start menu** — `look.toml` styles the real Start Menu as a light, rounded
+  Spotlight-like panel with a grey search field.
+- **Windows** — `look.toml` gives native windows a light glass title bar and
+  colors the minimize/resize/close glyphs yellow/green/red like macOS traffic
+  lights. Its `UI*` rule opens windows **floating at 82% × 80% with 16 dp
+  gaps** (slightly above center); this is verified working — the fork's
+  `UIExplorer` now applies window rules even when the window was restored
+  maximized, which is what made the stock build ignore the rule.
+- **Top menu bar** — `MiDeskTopBar` overlays a thin bar above the window
+  layer: MiDesk and menu labels on the left, Wi-Fi, battery and a live clock
+  on the right, and the Android status bar is hidden underneath it (a swipe
+  down from the top edge still brings the system shade).
+  **Limitation:** the menu labels are visual placeholders — no dropdowns yet.
 - **Keyboard** — `keys.toml` binds Super+T (terminal), Super+Shift+F (files),
   Super+Shift+S (settings), Super+Shift+A (coding agents), Super+Shift+V
   (voice), Super+Shift+L (Linux settings) and Super+W (close the focused
   window).
+
+### Fork fixes this needed
+
+- `NativeUiSpec.parse` now reads the flattened `palette.<name>` keys the TOML
+  reader produces for a `[palette]` section (upstream only looked for a nested
+  table, so every palette name failed and those rule properties were dropped).
+- `UIExplorer` applies `look.toml` window rules on every open, not only when
+  the window is already floating.
+- `TaskBarStore.changed` notifies the taskbar adapter, so a script pin shows
+  up without a restart.
 
 ## Apply to an existing install without rebuilding
 
@@ -46,7 +71,7 @@ and `OwlBars`, so a CI-built fork APK starts with MiDesk on a fresh install.
 OWL colors use CSS order (`#rrggbbaa`), unlike native-ui `look.toml` colors
 (`#aarrggbb`). `taskbar.owl` uses `#1C1C1E01` for the almost-transparent outer
 bar; the visible Dock pill's `panel`/`border` colors are in `look.toml`, where
-`#B31C1C1E` / `#2EFFFFFF` are correct. Putting those AARRGGBB values in OWL
+`#B3F2F2F7` / `#33000000` are correct. Putting those AARRGGBB values in OWL
 makes the skin nearly transparent.
 
 ## Linux setup notes (3.4.27, 2026-12)
@@ -56,7 +81,8 @@ makes the skin nearly transparent.
   `https://repo-fastly.voidlinux.org/current/aarch64` can be placed at
   `Android/data/com.bellatrixos/files/void-aarch64-ROOTFS-20250202.tar.xz`
   before starting setup; Bellatrix uses an existing file there and skips its
-  download.
+  download. (Path is the stock package's; a side-by-side install uses
+  `com.bellatrixos.midesk` instead of `com.bellatrixos`.)
 - After the packages step, setup may stop at `xkbcli: not found` while compiling
   the US keymap. On the installed 3.4.27 this was worked around by supplying a
   valid keymap at `files/keymap.xkb`; setup then finished. A fork should
@@ -64,8 +90,7 @@ makes the skin nearly transparent.
 
 ## Not in this pass yet
 
-- an always-on macOS menu bar above app windows (the current top-level
-  launcher/Start menu is the menu surface);
+- working menu-bar dropdowns (the bar's labels are placeholders);
 - trackpad gestures, Dock magnification and auto-hide;
 - a window adaptation layer for third-party Android apps;
-- MiDesk app name/icons.
+- MiDesk launcher icon (the app name is already MiDesk).
