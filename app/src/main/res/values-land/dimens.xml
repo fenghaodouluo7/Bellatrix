@@ -6,7 +6,7 @@
     <dimen name="app_dialog_lg_footer_radius">9.0dp</dimen>
     <dimen name="app_window_margin">0.0dp</dimen>
     <dimen name="app_window_margin_bottom">-1.0dp</dimen>
-    <dimen name="app_window_radius">0.0dp</dimen>
+    <dimen name="app_window_radius">16.0dp</dimen>
     <dimen name="material_time_picker_minimum_screen_height">450.0dp</dimen>
     <dimen name="material_time_picker_minimum_screen_width">600.0dp</dimen>
     <dimen name="mtrl_alert_dialog_background_inset_bottom">24.0dp</dimen>
