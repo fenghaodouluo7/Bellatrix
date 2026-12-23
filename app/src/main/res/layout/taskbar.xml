@@ -7,6 +7,6 @@
         <com.bellatrixos.taskbar.MagnifyRecyclerView android:orientation="horizontal" android:id="@id/taskBarAppList" android:layout_width="wrap_content" android:layout_height="wrap_content" />
         <!-- MiDesk: recently opened apps, separated from the pinned icons by a vertical line. -->
         <View android:id="@+id/midesk_dock_divider" android:background="#33000000" android:layout_width="1.0dp" android:layout_height="26.0dp" android:layout_marginStart="6.0dp" android:layout_marginEnd="6.0dp" android:visibility="gone" />
-        <com.bellatrixos.taskbar.DockRecentsLayout android:id="@+id/midesk_dock_recent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone" />
+        <com.bellatrixos.taskbar.MagnifyRecyclerView android:id="@+id/midesk_dock_recent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone" />
     </LinearLayout>
 </RelativeLayout>

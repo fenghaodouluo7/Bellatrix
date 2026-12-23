@@ -2,21 +2,30 @@ package com.bellatrixos
 
 import android.graphics.Bitmap
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.bellatrixos.taskbar.MagnifyRecyclerView
 import com.bellatrixos.windows.icons.IconEngine
 import com.bellatrixos.windows.installed_apps.AppsDatabase
 import java.lang.ref.WeakReference
 
 /**
  * The Dock's recent-apps section: a vertical divider and, to its right, the last
- * apps MiDesk opened. Lives in `taskbar.xml` beside the Dock's icon list so it
- * scrolls and magnifies with the same bar.
+ * three apps MiDesk opened — inside the same [MagnifyRecyclerView] the pinned icons
+ * use, so hover/press magnification, the name bubble and the settle-on-exit are
+ * exactly the Dock's own behaviour.
  */
 object MiDeskDockRecents {
     private const val SHOW = 3
+    private const val ICON_DP = 36
+    /** Each side; a 52 dp step keeps a 1.55x icon and its scaled neighbour from overlapping. */
+    private const val GAP_DP = 8
 
     private var activityRef: WeakReference<MainActivity>? = null
+    private var adapterRef: RecentsAdapter? = null
 
     fun attach(activity: MainActivity) {
         activityRef = WeakReference(activity)
@@ -29,47 +38,74 @@ object MiDeskDockRecents {
         val activity = activityRef?.get() ?: return
         if (activity.isFinishing || activity.isDestroyed) return
         val divider = activity.findViewById<View>(R.id.midesk_dock_divider) ?: return
-        val container = activity.findViewById<LinearLayout>(R.id.midesk_dock_recent) ?: return
+        val row = activity.findViewById<RecyclerView>(R.id.midesk_dock_recent) ?: return
         val keys = MiDeskRecents.keys(activity).take(SHOW)
-        container.removeAllViews()
+        val adapter =
+            adapterRef?.takeIf { it.activity === activity }
+                ?: RecentsAdapter(activity).also {
+                    adapterRef = it
+                    row.layoutManager = LinearLayoutManager(activity, RecyclerView.HORIZONTAL, false)
+                    row.itemAnimator = null
+                    row.adapter = it
+                }
+        adapter.keys = keys
+        adapter.notifyDataSetChanged()
         if (keys.isEmpty()) {
             divider.visibility = View.GONE
-            container.visibility = View.GONE
+            row.visibility = View.GONE
             fitList(activity, 0)
             return
         }
         divider.visibility = View.VISIBLE
-        container.visibility = View.VISIBLE
-        // Let a magnified recent icon grow above the row and past the pill, like the pinned icons.
-        container.clipChildren = false
-        container.clipToPadding = false
+        row.visibility = View.VISIBLE
         val density = activity.resources.displayMetrics.density
-        // Same 36 dp icon as the pinned Dock icons (taskbar_app_size in landscape), no inner padding.
-        val size = (36 * density).toInt()
-        // 8 dp each side: a 52 dp step keeps a 1.55x icon and its scaled neighbour from overlapping.
-        val iconPad = (8 * density).toInt()
+        val size = (ICON_DP * density).toInt()
+        val gap = (GAP_DP * density).toInt()
         // The row's wrap_content measurement came back as zero width on HyperOS; pin the exact
         // width the icons need so the pill always reserves room for them.
-        (container.layoutParams as? LinearLayout.LayoutParams)?.let { lp ->
-            val wanted = keys.size * (size + 2 * iconPad)
+        (row.layoutParams as? LinearLayout.LayoutParams)?.let { lp ->
+            val wanted = keys.size * (size + 2 * gap)
             if (lp.width != wanted) {
                 lp.width = wanted
-                container.layoutParams = lp
+                row.layoutParams = lp
             }
         }
-        for (key in keys) {
+        fitList(activity, keys.size)
+    }
+
+    /** The same idea as a pinned Dock icon: an app icon that magnifies and carries a name bubble. */
+    private class RecentsAdapter(val activity: MainActivity) : RecyclerView.Adapter<RecentsAdapter.VH>() {
+        class VH(val view: ImageView) : RecyclerView.ViewHolder(view)
+
+        var keys: List<String> = emptyList()
+
+        override fun getItemCount(): Int = keys.size
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
+            val density = activity.resources.displayMetrics.density
+            val size = (ICON_DP * density).toInt()
+            val gap = (GAP_DP * density).toInt()
             val icon =
                 ImageView(activity).apply {
                     scaleType = ImageView.ScaleType.FIT_CENTER
-                    contentDescription = labelOf(activity, key)
-                    setOnClickListener {
-                        activity.M(key, null, "")
-                    }
-                    setOnLongClickListener {
-                        MiDeskRecents.remove(activity, key)
-                        true
-                    }
+                    layoutParams =
+                        RecyclerView.LayoutParams(size, size).apply {
+                            marginStart = gap
+                            marginEnd = gap
+                        }
                 }
+            return VH(icon)
+        }
+
+        override fun onBindViewHolder(holder: VH, position: Int) {
+            val key = keys.getOrNull(position) ?: return
+            val icon = holder.view
+            icon.contentDescription = labelOf(activity, key)
+            icon.setOnClickListener { activity.M(key, null, "") }
+            icon.setOnLongClickListener {
+                MiDeskRecents.remove(activity, key)
+                true
+            }
             IconEngine.b(activity).c(
                 key,
                 object : IconEngine.Callback {
@@ -78,15 +114,7 @@ object MiDeskDockRecents {
                     }
                 },
             )
-            container.addView(
-                icon,
-                LinearLayout.LayoutParams(size, size).apply {
-                    marginStart = iconPad
-                    marginEnd = iconPad
-                },
-            )
         }
-        fitList(activity, keys.size)
     }
 
     /**
@@ -105,7 +133,7 @@ object MiDeskDockRecents {
         val dividerW = dp(1f) + dp(12f)
         val recentW = if (recentCount > 0) recentCount * dp(52f) + dp(10f) else 0
         val budget = (pill - dp(16f) - startW - dividerW - recentW - dp(12f)).coerceAtLeast(0)
-        val list = appList as? androidx.recyclerview.widget.RecyclerView
+        val list = appList as? RecyclerView
         val count = list?.adapter?.itemCount ?: 0
         val first = list?.getChildAt(0)
         val step = (first?.width?.takeIf { it > 0 } ?: dp(53f)) + dp(6f)
@@ -117,10 +145,7 @@ object MiDeskDockRecents {
         }
     }
 
-    private fun labelOf(
-        activity: MainActivity,
-        key: String,
-    ): String {
+    private fun labelOf(activity: MainActivity, key: String): String {
         if (key.contains('.')) {
             runCatching {
                 val pm = activity.packageManager

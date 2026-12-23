@@ -90,7 +90,7 @@ class MagnifyRecyclerView @JvmOverloads constructor(
             child.pivotY = child.height.toFloat() // grow upward from the Dock's floor
             child.scaleX = scale // track the pointer directly while it moves
             child.scaleY = scale
-            if (distance < child.width / 2f) {
+            if (x >= child.left && x < child.right) {
                 peak = child
                 peakX = center
             }
@@ -101,14 +101,16 @@ class MagnifyRecyclerView @JvmOverloads constructor(
             for (i in 0 until parent.childCount) {
                 val sibling = parent.getChildAt(i)
                 if (sibling === this) continue
-                val center = sibling.left - left + sibling.width / 2f
+                val siblingLeft = sibling.left - left
+                val siblingRight = sibling.right - left
+                val center = siblingLeft + sibling.width / 2f
                 val distance = kotlin.math.abs(x - center)
                 val scale = if (distance < radius) 1f + 0.55f * (1f - distance / radius) else 1f
                 sibling.pivotX = sibling.width / 2f
                 sibling.pivotY = sibling.height.toFloat()
                 sibling.scaleX = scale
                 sibling.scaleY = scale
-                if (distance < sibling.width / 2f) {
+                if (x >= siblingLeft && x < siblingRight) {
                     peak = sibling
                     peakX = center
                 }
@@ -182,8 +184,9 @@ class MagnifyRecyclerView @JvmOverloads constructor(
             if (child.parent === this) {
                 val position = getChildAdapterPosition(child)
                 if (position == NO_POSITION) return
-                val item = (adapter as? TaskBarAdapter)?.D?.getOrNull(position) ?: return
-                labelOf(item.packageName)
+                val item = (adapter as? TaskBarAdapter)?.D?.getOrNull(position)
+                item?.let { labelOf(it.packageName) }
+                    ?: (child.contentDescription?.toString()?.takeIf { it.isNotBlank() } ?: return)
             } else {
                 val inner = (child as? ViewGroup)?.getChildAt(0)
                 (inner?.tooltipText ?: child.tooltipText ?: child.contentDescription)?.toString()
