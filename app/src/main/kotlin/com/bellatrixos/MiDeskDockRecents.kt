@@ -81,8 +81,8 @@ object MiDeskDockRecents {
             container.addView(
                 icon,
                 LinearLayout.LayoutParams(size, size).apply {
-                    marginStart = (3 * density).toInt()
-                    marginEnd = (3 * density).toInt()
+                    marginStart = iconPad
+                    marginEnd = iconPad
                 },
             )
         }
