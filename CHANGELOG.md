@@ -20,6 +20,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Bel
 - The Dock magnifies like the macOS one: dragging a finger or hovering a mouse swells the icons under the pointer and shows the app's name in a bubble above the peak icon (`MagnifyRecyclerView`, which sees every touch — the previous `OnTouchListener` never fired because the items consume their own events).
 - Dock icons are 36 dp in landscape with round "running" dots under the open apps, matching the reference Dock.
 - The menu bar's right cluster follows the reference: a weather item with its detail panel (place, current, hi/lo and an hourly strip from Open-Meteo), a sound item with a compact volume popover, Wi-Fi, a drawn battery icon with a bolt while charging and the percentage to its right, and the Control Centre button beside it. The brand mark and the Dock's Start icon are the black Xiaomi "mi" logo.
+- The Dock no longer clips its magnified icons: the taskbar look rules stop clipping the rounded pill, and the icon list clears clipping on its ancestor chain, so a swollen icon draws above the Dock's edge as in macOS.
+- Dock apps are editable: long-press Start (or any Dock icon → "Edit Dock…") opens a checklist of every app; confirm to apply the new pinned set (existing order kept, newly checked appended) — prefs, layout.toml and the visible Dock update together.
+- A recent-apps section sits to the right of the Dock icons behind a thin vertical divider: the last four apps MiDesk opened appear there, most recent first; tap to reopen, long-press to drop from the list.
 
 ### Improved
 - Windows are rounded to 16 dp in every orientation; `values-land` used to force `app_window_radius` to 0 dp, which is why landscape windows had square corners.
