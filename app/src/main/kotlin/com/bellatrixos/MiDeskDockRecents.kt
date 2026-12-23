@@ -1,20 +1,12 @@
 package com.bellatrixos
 
 import android.graphics.Bitmap
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
-import android.view.Gravity
-import android.view.MotionEvent
 import android.view.View
-import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.PopupWindow
-import android.widget.TextView
 import com.bellatrixos.windows.icons.IconEngine
 import com.bellatrixos.windows.installed_apps.AppsDatabase
 import java.lang.ref.WeakReference
-import kotlin.math.abs
 
 /**
  * The Dock's recent-apps section: a vertical divider and, to its right, the last
@@ -52,8 +44,8 @@ object MiDeskDockRecents {
         container.clipChildren = false
         container.clipToPadding = false
         val density = activity.resources.displayMetrics.density
-        val size = (34 * density).toInt()
-        val pad = (4 * density).toInt()
+        // Same 36 dp icon as the pinned Dock icons (taskbar_app_size in landscape), no inner padding.
+        val size = (36 * density).toInt()
         val iconPad = (3 * density).toInt()
         // The row's wrap_content measurement came back as zero width on HyperOS; pin the exact
         // width the icons need so the pill always reserves room for them.
@@ -68,7 +60,6 @@ object MiDeskDockRecents {
             val icon =
                 ImageView(activity).apply {
                     scaleType = ImageView.ScaleType.FIT_CENTER
-                    setPadding(pad, pad, pad, pad)
                     contentDescription = labelOf(activity, key)
                     setOnClickListener {
                         activity.M(key, null, "")
@@ -76,28 +67,6 @@ object MiDeskDockRecents {
                     setOnLongClickListener {
                         MiDeskRecents.remove(activity, key)
                         true
-                    }
-                    // The same macOS Dock magnification as the pinned icons: hover (mouse/trackpad)
-                    // or a finger press swells the icon and its neighbours; name bubble above.
-                    setOnHoverListener { v, event ->
-                        when (event.action) {
-                            MotionEvent.ACTION_HOVER_ENTER, MotionEvent.ACTION_HOVER_MOVE -> {
-                                magnify(container, v)
-                                true
-                            }
-                            MotionEvent.ACTION_HOVER_EXIT -> {
-                                settle(container)
-                                true
-                            }
-                            else -> false
-                        }
-                    }
-                    setOnTouchListener { v, event ->
-                        when (event.actionMasked) {
-                            MotionEvent.ACTION_DOWN -> magnify(container, v)
-                            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> settle(container)
-                        }
-                        false
                     }
                 }
             IconEngine.b(activity).c(
@@ -133,7 +102,7 @@ object MiDeskDockRecents {
         val start = activity.findViewById<View>(R.id.btnStartMenu)
         val startW = (start?.width?.takeIf { it > 0 } ?: dp(58f)) + dp(6f)
         val dividerW = dp(1f) + dp(12f)
-        val recentW = if (recentCount > 0) recentCount * dp(40f) + dp(10f) else 0
+        val recentW = if (recentCount > 0) recentCount * dp(42f) + dp(10f) else 0
         val budget = (pill - dp(16f) - startW - dividerW - recentW - dp(12f)).coerceAtLeast(0)
         val list = appList as? androidx.recyclerview.widget.RecyclerView
         val count = list?.adapter?.itemCount ?: 0
@@ -145,79 +114,6 @@ object MiDeskDockRecents {
             lp.width = width
             appList.layoutParams = lp
         }
-    }
-
-    private var tip: PopupWindow? = null
-    private var tipText: TextView? = null
-
-    /** Swells [focus] and its neighbours within a macOS-like falloff radius; shows its name bubble. */
-    private fun magnify(container: LinearLayout, focus: View) {
-        val radius = 110f * container.resources.displayMetrics.density
-        val focusCenter = (focus.left + focus.right) / 2f
-        for (i in 0 until container.childCount) {
-            val child = container.getChildAt(i)
-            val center = (child.left + child.right) / 2f
-            val distance = abs(center - focusCenter)
-            val scale = if (distance < radius) 1f + 0.55f * (1f - distance / radius) else 1f
-            child.pivotX = child.width / 2f
-            child.pivotY = child.height.toFloat()
-            child.animate().scaleX(scale).scaleY(scale).setDuration(120L).start()
-        }
-        showTip(container, focus)
-    }
-
-    private fun settle(container: LinearLayout) {
-        for (i in 0 until container.childCount) {
-            val child = container.getChildAt(i)
-            if (child.scaleX != 1f || child.scaleY != 1f) {
-                child.animate().scaleX(1f).scaleY(1f).setDuration(150L).start()
-            }
-        }
-        hideTip()
-    }
-
-    private fun showTip(container: LinearLayout, icon: View) {
-        val text = icon.contentDescription?.toString()?.takeIf { it.isNotBlank() } ?: return
-        val context = container.context
-        val dm = context.resources.displayMetrics
-        val label =
-            tipText ?: TextView(context).apply {
-                setTextColor(0xFF1D1D1F.toInt())
-                textSize = 12f
-                typeface = Typeface.DEFAULT
-                gravity = Gravity.CENTER
-                val pad = (10 * dm.density).toInt()
-                setPadding(pad, pad / 2, pad, pad / 2)
-                background =
-                    GradientDrawable().apply {
-                        setColor(0xF2FFFFFF.toInt())
-                        cornerRadius = 8f * dm.density
-                    }
-                tipText = this
-            }
-        label.text = text
-        val popup =
-            tip ?: PopupWindow(label, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, false)
-                .apply {
-                    isTouchable = false
-                    isOutsideTouchable = false
-                    setBackgroundDrawable(null)
-                }
-                .also { tip = it }
-        label.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
-        val pw = label.measuredWidth.coerceAtLeast(1)
-        val ph = label.measuredHeight.coerceAtLeast(1)
-        val loc = IntArray(2)
-        icon.getLocationOnScreen(loc)
-        val x = loc[0] + (icon.width - pw) / 2
-        val y = loc[1] - ph - (14 * dm.density).toInt()
-        runCatching {
-            if (popup.isShowing) popup.update(x, y, pw, ph) else popup.showAtLocation(icon, Gravity.NO_GRAVITY, x, y)
-        }
-    }
-
-    private fun hideTip() {
-        tip?.let { runCatching { if (it.isShowing) it.dismiss() } }
     }
 
     private fun labelOf(
