@@ -78,7 +78,12 @@ class i(@JvmField val u: Int, @JvmField val v: Any?) : View.OnClickListener {
                     mainActivity5.g1 = dialogMoreIcons
                 }
             }
-            3 -> (v as MainActivity).U0?.let { it.state = BottomSheetBehavior.STATE_EXPANDED }
+            3 ->
+                (v as MainActivity).let { mainActivity ->
+                    // The Start Menu layout is GONE while hidden.
+                    mainActivity.I0?.visibility = View.VISIBLE
+                    mainActivity.U0?.let { it.state = BottomSheetBehavior.STATE_EXPANDED }
+                }
             4 -> {
                 val mainActivity7 = v as MainActivity
                 mainActivity7.c0("UISettings", "5")

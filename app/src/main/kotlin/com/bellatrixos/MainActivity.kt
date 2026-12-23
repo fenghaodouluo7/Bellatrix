@@ -1258,6 +1258,8 @@ class MainActivity : AppCompatActivity(), MainActivityIn, OnVolumeChangeListener
         val bottomSheetBehaviorX = BottomSheetBehavior.from(this.H0!!)
         this.U0 = bottomSheetBehaviorX
         bottomSheetBehaviorX.state = BottomSheetBehavior.STATE_HIDDEN
+        // The sheet still draws into the navigation strip when merely hidden; gone until opened.
+        this.I0?.visibility = View.GONE
         val mainActivity2 = this.W!!
         if (TaskBarDB.f4804a == null) {
             TaskBarDB.f4804a = mainActivity2.getSharedPreferences("TaskbarPrefs", 0)
