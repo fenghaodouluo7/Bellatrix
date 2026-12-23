@@ -43,6 +43,16 @@ object MiDeskDockRecents {
         val density = activity.resources.displayMetrics.density
         val size = (34 * density).toInt()
         val pad = (4 * density).toInt()
+        val iconPad = (3 * density).toInt()
+        // The row's wrap_content measurement came back as zero width on HyperOS; pin the exact
+        // width the icons need so the pill always reserves room for them.
+        (container.layoutParams as? LinearLayout.LayoutParams)?.let { lp ->
+            val wanted = keys.size * (size + 2 * iconPad)
+            if (lp.width != wanted) {
+                lp.width = wanted
+                container.layoutParams = lp
+            }
+        }
         for (key in keys) {
             val icon =
                 ImageView(activity).apply {
