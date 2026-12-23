@@ -52,12 +52,14 @@ object StartMenu {
     ): BottomSheetBehavior.BottomSheetCallback = object : BottomSheetBehavior.BottomSheetCallback() {
         override fun onStateChanged(bottomSheet: View, newState: Int) {
             if (newState == BottomSheetBehavior.STATE_EXPANDED) {
+                (bottomSheet.parent as? View)?.visibility = View.VISIBLE
                 fVar?.run()
                 return
             }
             if (newState != BottomSheetBehavior.STATE_HIDDEN) return
             taskbarBtn.isActivated = false
             view.visibility = View.GONE
+            (bottomSheet.parent as? View)?.visibility = View.GONE
             startMenuViews.f4793f.setText("")
             startMenuViews.f4793f.clearFocus()
             val root: RelativeLayout = startMenuViews.f4790a

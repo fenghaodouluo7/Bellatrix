@@ -774,6 +774,8 @@ class MainActivity : AppCompatActivity(), MainActivityIn, OnVolumeChangeListener
     fun hideStartMenu() {
         U0?.state = BottomSheetBehavior.STATE_HIDDEN
         U?.visibility = View.GONE
+        // Hidden is not enough on its own: the sheet still draws into the navigation strip.
+        I0?.visibility = View.GONE
     }
 
     override fun d(fragment: UIFragment?) {
@@ -1002,6 +1004,7 @@ class MainActivity : AppCompatActivity(), MainActivityIn, OnVolumeChangeListener
 
     override fun o(i2: Int) {
         this.U?.visibility = 0
+        this.I0?.visibility = View.VISIBLE
         if (this.c0) {
             z0(i2)
             this.T0?.u = i2

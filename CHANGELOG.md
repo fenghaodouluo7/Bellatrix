@@ -23,6 +23,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Bel
 - The Dock no longer clips its magnified icons: the taskbar look rules stop clipping the rounded pill, and the icon list clears clipping on its ancestor chain, so a swollen icon draws above the Dock's edge as in macOS.
 - Dock apps are editable: long-press Start (or any Dock icon → "Edit Dock…") opens a checklist of every app; confirm to apply the new pinned set (existing order kept, newly checked appended) — prefs, layout.toml and the visible Dock update together.
 - A recent-apps section sits to the right of the Dock icons behind a thin vertical divider: the last four apps MiDesk opened appear there, most recent first; tap to reopen, long-press to drop from the list.
+- The hidden Start Menu no longer leaves its search field showing above the navigation bar at startup: the whole Start Menu layout is `GONE` while hidden and becomes visible again when the sheet expands.
 
 ### Improved
 - Windows are rounded to 16 dp in every orientation; `values-land` used to force `app_window_radius` to 0 dp, which is why landscape windows had square corners.
@@ -33,6 +34,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Bel
 - Dock magnification now covers the Start button as well and grows past the pill: the Dock row and list no longer clip their children.
 - The Apple-menu dropdown has a fixed, comfortable width instead of stretching across half the screen.
 - The Control Centre cards are liquid-glass: translucent white with light inner strokes.
+- The menu-bar battery icon keeps its 25 × 12 dp size; as a custom `WRAP_CONTENT` view the measure pass had stretched it across the remaining bar width, pushing the percentage, Control Centre button and clock off-screen.
 - The three window controls sit at the top-left as small round dots in macOS order — red close, yellow minimize, green zoom: every window's title bar (explorer, settings, image, webapp and the browser frame) leads with them, and `look.toml` paints each as an 18 dp circle in the palette color.
 - The Windows-style tray at the bottom right (overflow chevron, tray icons, clock) is hidden; the menu bar's Wi-Fi and battery items open the action center and its clock opens the calendar instead.
 - The desktop starts empty: the stock seed (This PC, UiInstaller and UiBrowser icons) no longer appears when the saved list is empty, and none of the home tile widgets (date/weather, system info, terminal, koi pond, owl) are seeded — a fresh install is clean wallpaper behind the Dock; add tiles back from the widget market when wanted.
