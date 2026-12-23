@@ -223,5 +223,13 @@ object MiDeskDockRecents {
     private fun labelOf(
         activity: MainActivity,
         key: String,
-    ): String = runCatching { AppsDatabase.a(activity, key) }.getOrNull() ?: key
+    ): String {
+        if (key.contains('.')) {
+            runCatching {
+                val pm = activity.packageManager
+                return pm.getApplicationLabel(pm.getApplicationInfo(key, 0)).toString()
+            }
+        }
+        return runCatching { AppsDatabase.a(activity, key) }.getOrNull() ?: key
+    }
 }
