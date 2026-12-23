@@ -96,6 +96,7 @@ class TaskBarAdapter(@JvmField val x: Context, @JvmField val D: MutableList<Task
         B = D.size
         TaskBarDB.c(D)
         notifyDataSetChanged()
+        com.bellatrixos.MiDeskDockRecents.refresh()
     }
 
     fun a(str: String) {
@@ -114,6 +115,7 @@ class TaskBarAdapter(@JvmField val x: Context, @JvmField val D: MutableList<Task
         TaskBarDB.b[str] = D.size - 1
         B = D.size - 1
         k(D.size - 1)
+        com.bellatrixos.MiDeskDockRecents.refresh()
     }
 
     fun c(str: String): Boolean {
@@ -137,6 +139,7 @@ class TaskBarAdapter(@JvmField val x: Context, @JvmField val D: MutableList<Task
             pins.removeAt(i2)
             TaskBarDB.e(pins)
         }
+        com.bellatrixos.MiDeskDockRecents.refresh()
     }
 
     fun e(str: String) {

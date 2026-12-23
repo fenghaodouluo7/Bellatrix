@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import rikka.shizuku.Shizuku
 import com.bellatrixos.MiDeskTopBar
+import com.bellatrixos.MiDeskRecents
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** How much shell privilege Shizuku/Sui has given this app. */
@@ -235,6 +236,7 @@ class AdbBridge {
         fallback: () -> Unit,
     ) {
         MiDeskTopBar.recordRecent(component)
+        MiDeskRecents.record(context, component.packageName)
         if (user != android.os.Process.myUserHandle()) {
             fallback()
             return

@@ -403,6 +403,15 @@ class MainActivity : AppCompatActivity(), MainActivityIn, OnVolumeChangeListener
     }
 
     override fun M(str: String, item: StartMenuItem?, str2: String) {
+        // The Dock's recent-apps section follows whatever was opened last.
+        if (
+            str.isNotEmpty() &&
+            !str.startsWith(LINUX_APP_PREFIX) &&
+            !str.startsWith(LINUX_AGENT_TAG_PREFIX) &&
+            !str.startsWith(LINUX_APP_TAG_PREFIX)
+        ) {
+            MiDeskRecents.record(this, str)
+        }
         // The terminal never opens a placeholder tile: focus the one already open, or launch foot.
         if (str == "UITerminal") {
             openOrFocusTerminal()
