@@ -3,6 +3,7 @@ package com.bellatrixos.taskbar
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.Gravity
@@ -32,6 +33,8 @@ class MagnifyRecyclerView @JvmOverloads constructor(
     private val labels = HashMap<String, String>()
     private var tip: PopupWindow? = null
     private var tipText: TextView? = null
+    private var cleared: View? = null
+    private var clearedBackground: Drawable? = null
 
     init {
         // Icons swell above the Dock's floor; nothing may clip them at the pill's edge.
@@ -112,6 +115,29 @@ class MagnifyRecyclerView @JvmOverloads constructor(
             }
         }
         if (peak != null) showTip(peak, peakX) else hideTip()
+        clearHighlight(peak)
+    }
+
+    /**
+     * The Dock icons carry a pressed/hovered selector square from the stock taskbar. While one
+     * is magnified that square looks like a grey tile behind the icon; drop it for the peak so
+     * only the icon itself swells (the recents row already behaves that way).
+     */
+    private fun clearHighlight(peak: View?) {
+        val target =
+            when {
+                peak == null -> null
+                peak.parent === this -> peak
+                else -> (peak as? ViewGroup)?.getChildAt(0)
+            }
+        if (target === cleared) return
+        cleared?.let { it.background = clearedBackground }
+        cleared = null
+        clearedBackground = null
+        val bg = target?.background ?: return
+        cleared = target
+        clearedBackground = bg
+        target.background = null
     }
 
     private fun settle() {
@@ -129,6 +155,7 @@ class MagnifyRecyclerView @JvmOverloads constructor(
                 }
             }
         }
+        clearHighlight(null)
         hideTip()
     }
 

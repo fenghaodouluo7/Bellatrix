@@ -14,7 +14,7 @@ import java.lang.ref.WeakReference
  * scrolls and magnifies with the same bar.
  */
 object MiDeskDockRecents {
-    private const val SHOW = 4
+    private const val SHOW = 3
 
     private var activityRef: WeakReference<MainActivity>? = null
 
@@ -46,7 +46,8 @@ object MiDeskDockRecents {
         val density = activity.resources.displayMetrics.density
         // Same 36 dp icon as the pinned Dock icons (taskbar_app_size in landscape), no inner padding.
         val size = (36 * density).toInt()
-        val iconPad = (3 * density).toInt()
+        // 8 dp each side: a 52 dp step keeps a 1.55x icon and its scaled neighbour from overlapping.
+        val iconPad = (8 * density).toInt()
         // The row's wrap_content measurement came back as zero width on HyperOS; pin the exact
         // width the icons need so the pill always reserves room for them.
         (container.layoutParams as? LinearLayout.LayoutParams)?.let { lp ->
@@ -102,7 +103,7 @@ object MiDeskDockRecents {
         val start = activity.findViewById<View>(R.id.btnStartMenu)
         val startW = (start?.width?.takeIf { it > 0 } ?: dp(58f)) + dp(6f)
         val dividerW = dp(1f) + dp(12f)
-        val recentW = if (recentCount > 0) recentCount * dp(42f) + dp(10f) else 0
+        val recentW = if (recentCount > 0) recentCount * dp(52f) + dp(10f) else 0
         val budget = (pill - dp(16f) - startW - dividerW - recentW - dp(12f)).coerceAtLeast(0)
         val list = appList as? androidx.recyclerview.widget.RecyclerView
         val count = list?.adapter?.itemCount ?: 0
