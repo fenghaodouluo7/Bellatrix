@@ -512,7 +512,9 @@ object MiDeskTopBar {
             LinearLayout(activity).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                addView(batteryIcon, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+                // A custom View with WRAP_CONTENT is measured to the whole remaining width
+                // (View.getDefaultSize), which stretched the battery across the bar; pin its size.
+                addView(batteryIcon, LinearLayout.LayoutParams(px(25), px(12)))
                 addView(batteryPercent, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = px(3) })
             }
         val controlCentre = label("▦")
