@@ -48,4 +48,6 @@
     <string name="midesk_weather_location">My Location</string>
     <string name="midesk_weather_hi">H</string>
     <string name="midesk_weather_lo">L</string>
+
+    <string name="midesk_dock_edit">Edit Dock…</string>
 </resources>

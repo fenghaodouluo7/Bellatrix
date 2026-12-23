@@ -280,6 +280,8 @@ class l(@JvmField val v: Any, @JvmField val u: Int) : Runnable {
                 val taskBarAdapter2: TaskBarAdapter = mainActivity7.t0 ?: return
                 taskBarAdapter2.E = e(mainActivity7)
                 taskBarAdapter2.F = m(anonymousClass2)
+                // The Dock's recent-apps section, right of the divider.
+                MiDeskDockRecents.attach(mainActivity7)
                 val blurRelativeLayout = mainActivity7.r0 ?: return
                 val blurImageView = mainActivity7.X0 ?: return
                 val blurImageView2 = mainActivity7.d0 ?: return
@@ -315,14 +317,20 @@ class l(@JvmField val v: Any, @JvmField val u: Int) : Runnable {
                 val iB2 = ContextCompat.getColor(context, R.color.win_logo_end_normal)
                 val iB3 = ContextCompat.getColor(context, R.color.win_logo_start_dark)
                 val iB4 = ContextCompat.getColor(context, R.color.win_logo_end_dark)
-                val dimension2 = resources2.getDimension(R.dimen.win_logo_corner_radius)
-                val dimension3 = resources2.getDimension(R.dimen.win_logo_line_thickness)
                 val dimension4 = resources2.getDimensionPixelSize(R.dimen.win_logo_corner_radius)
-                val winLogo = WinLogoDrawable(dimension2, dimension3, iB, iB2)
-                StartMenu.f4782h = winLogo
-                val insetDrawable = InsetDrawable(winLogo, dimension4)
+                // MiDesk: the Dock's Start is the black Xiaomi "mi" logo, not the Windows mark.
+                val insetDrawable =
+                    InsetDrawable(
+                        ContextCompat.getDrawable(context, R.drawable.midesk_mi_logo),
+                        dimension4,
+                    )
                 StartMenu.f4781f = insetDrawable
                 taskbarBtn5.setIcon(insetDrawable)
+                // Long-pressing Start edits the Dock's pinned apps.
+                taskbarBtn5.v.setOnLongClickListener {
+                    MiDeskDockEditor.show(mainActivity7)
+                    true
+                }
                 taskbarBtn5.setOnBtnOnTouchListener(object : View.OnTouchListener {
                     override fun onTouch(view2: View, motionEvent: MotionEvent): Boolean {
                         val action = motionEvent.action

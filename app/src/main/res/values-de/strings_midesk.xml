@@ -48,4 +48,6 @@
     <string name="midesk_weather_location">Mein Standort</string>
     <string name="midesk_weather_hi">Max</string>
     <string name="midesk_weather_lo">Min</string>
+
+    <string name="midesk_dock_edit">Dock bearbeiten…</string>
 </resources>

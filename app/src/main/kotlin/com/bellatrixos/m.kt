@@ -38,6 +38,7 @@ class m(@JvmField val f4767a: Any) :
             16 -> taskBarAdapter.a(str)
             17 -> taskBarAdapter.d(i4)
             18 -> mainActivityIn.R(true)
+            25 -> MiDeskDockEditor.show(mainActivity)
         }
     }
 
@@ -63,6 +64,12 @@ class m(@JvmField val f4767a: Any) :
             UIMenuItem(
                 0, 18, R.drawable.menu_ic_rearrange_20_regular,
                 act.getString(R.string.context_menu_rearrange)
+            )
+        )
+        arrayList.add(
+            UIMenuItem(
+                0, 25, R.drawable.menu_ic_edit_20_regular,
+                act.getString(R.string.midesk_dock_edit)
             )
         )
         if (!b.containsKey(strA)) {

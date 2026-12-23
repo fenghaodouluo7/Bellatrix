@@ -48,4 +48,6 @@
     <string name="midesk_weather_location">我的位置</string>
     <string name="midesk_weather_hi">最高</string>
     <string name="midesk_weather_lo">最低</string>
+
+    <string name="midesk_dock_edit">编辑 Dock…</string>
 </resources>
