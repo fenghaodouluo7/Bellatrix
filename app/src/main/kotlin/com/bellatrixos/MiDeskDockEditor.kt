@@ -1,5 +1,6 @@
 package com.bellatrixos
 
+import android.content.Intent
 import androidx.appcompat.app.AlertDialog
 import com.bellatrixos.taskbar.TaskBarDB
 import com.bellatrixos.taskbar.TaskBarItemPins
@@ -27,8 +28,25 @@ object MiDeskDockEditor {
         }
         // Anything already pinned stays listed even if it is not in the Start Menu right now.
         adapter.D.forEach { item -> add(item.a(), null) }
+        // Every launchable Android app, read straight from the package manager so the list is
+        // complete even before the Start Menu has finished loading.
+        runCatching {
+            val pm = activity.packageManager
+            val intent =
+                Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            val resolved = pm.queryIntentActivities(intent, 0).sortedBy { it.loadLabel(pm).toString().lowercase() }
+            for (info in resolved) {
+                val pkg = info.activityInfo?.packageName ?: continue
+                if (pkg == activity.packageName) continue
+                add(pkg, info.loadLabel(pm).toString())
+            }
+        }
 
-        val keys = labelsByKey.keys.toList()
+        // Sort by label, except the currently pinned apps keep their own relative order first.
+        val pinnedOrder = adapter.D.map { it.a() }
+        val keys =
+            pinnedOrder.filter { labelsByKey.containsKey(it) } +
+                labelsByKey.keys.filter { it !in pinnedOrder }.sortedBy { labelsByKey[it]?.lowercase() ?: it.lowercase() }
         if (keys.isEmpty()) return
         val labels = keys.map { labelsByKey[it] ?: it }.toTypedArray()
         val pinned = adapter.D.map { it.a() }.toSet()
