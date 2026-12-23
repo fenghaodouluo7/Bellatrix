@@ -296,12 +296,15 @@ object MiDeskControlCenter {
                     setTextColor(ink)
                     setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
                     gravity = Gravity.CENTER
-                    setPadding(px(10), px(2), px(10), px(2))
+                    maxLines = 1
+                    includeFontPadding = false
+                    setPadding(px(2), px(2), px(2), px(2))
                     setOnClickListener { transport(code) }
                 }
             buttons.add(button)
-            // WRAP_CONTENT: a MATCH_PARENT child in a horizontal row fills the whole row and pushes the rest off-screen.
-            row.addView(button, wrapWrap)
+            // Equal thirds: earlier a MATCH_PARENT child filled the whole row and hid the rest,
+            // and WRAP_CONTENT let the next-track glyph wrap onto a second line.
+            row.addView(button, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         }
         val playButton = buttons[1]
         card.addView(row, matchWrap)
