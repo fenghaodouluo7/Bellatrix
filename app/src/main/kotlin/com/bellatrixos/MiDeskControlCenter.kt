@@ -1,9 +1,18 @@
 package com.bellatrixos
 
+import android.app.NotificationManager
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
+import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.media.MediaMetadata
+import android.media.session.MediaController
+import android.media.session.MediaSessionManager
+import android.media.session.PlaybackState
+import android.os.Build
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.media.AudioManager
@@ -21,6 +30,7 @@ import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.bellatrixos.adb.AdbBridge
+import com.bellatrixos.widgets.runtime.MediaListener
 
 /**
  * The MiDesk control centre: the macOS-style glass panel that opens from the
@@ -62,9 +72,10 @@ object MiDeskControlCenter {
                     }
             }
 
+        val cleanups = ArrayList<() -> Unit>()
         val top = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
-        top.addView(connectivityCard(activity, px), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = px(6) })
-        top.addView(mediaCard(activity, px), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = px(6) })
+        top.addView(connectivityCard(activity, px, cleanups), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = px(6) })
+        top.addView(mediaCard(activity, px, cleanups), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = px(6) })
         panel.addView(top, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
         val quick = LinearLayout(activity).apply {
@@ -120,14 +131,21 @@ object MiDeskControlCenter {
             PopupWindow(panel, px(340), ViewGroup.LayoutParams.WRAP_CONTENT, true).apply {
                 elevation = px(10).toFloat()
                 isOutsideTouchable = true
-                setOnDismissListener { popup = null }
+                setOnDismissListener {
+                    cleanups.forEach { runCatching { it() } }
+                    popup = null
+                }
             }
         window.showAsDropDown(anchor, -(px(340) - anchor.width) / 2, px(4))
         popup = window
     }
 
-    /** Wi-Fi / Bluetooth / Focus toggles with their state underneath. */
-    private fun connectivityCard(activity: AppCompatActivity, px: (Int) -> Int): LinearLayout {
+    /** Wi-Fi / Bluetooth / Focus toggles with their state underneath, kept in sync with the system. */
+    private fun connectivityCard(
+        activity: AppCompatActivity,
+        px: (Int) -> Int,
+        cleanups: MutableList<() -> Unit>,
+    ): LinearLayout {
         val card =
             LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
@@ -135,41 +153,69 @@ object MiDeskControlCenter {
                 setPadding(px(4), px(4), px(4), px(4))
             }
 
-        val wifiManager = activity.getSystemService(Context.WIFI_SERVICE) as android.net.wifi.WifiManager
-        val wifiSub = { if (wifiManager.isWifiEnabled) activity.getString(R.string.midesk_cc_on) else activity.getString(R.string.midesk_cc_off) }
+        val appContext = activity.applicationContext
+        val on = activity.getString(R.string.midesk_cc_on)
+        val off = activity.getString(R.string.midesk_cc_off)
+        val wifiManager = appContext.getSystemService(Context.WIFI_SERVICE) as android.net.wifi.WifiManager
+        val wifiSub = { if (wifiManager.isWifiEnabled) on else off }
         val wifiRow = toggleRow(activity, px, "◉", activity.getString(R.string.midesk_cc_wifi), wifiSub()) {
             val enable = !wifiManager.isWifiEnabled
             shell(activity, "svc wifi ${if (enable) "enable" else "disable"}")
-            (it.tag as? TextView)?.text = if (enable) activity.getString(R.string.midesk_cc_on) else activity.getString(R.string.midesk_cc_off)
+            handler.postDelayed({ (it.tag as? TextView)?.text = wifiSub() }, 900L)
         }
         card.addView(wifiRow, matchWrap)
         card.addView(divider(activity, px))
 
-        val bluetooth = bluetoothOf(activity)
-        val btSub = { if (bluetooth?.isEnabled == true) activity.getString(R.string.midesk_cc_on) else activity.getString(R.string.midesk_cc_off) }
+        val btSub = { if (bluetoothOf(activity)?.isEnabled == true) on else off }
         val btRow = toggleRow(activity, px, "✳", activity.getString(R.string.midesk_cc_bluetooth), btSub()) {
             val adapter = bluetoothOf(activity) ?: return@toggleRow
             Thread {
                 if (adapter.isEnabled) adapter.disable() else adapter.enable()
             }.start()
-            (it.tag as? TextView)?.text =
-                if (adapter.isEnabled) activity.getString(R.string.midesk_cc_off) else activity.getString(R.string.midesk_cc_on)
+            handler.postDelayed({ (it.tag as? TextView)?.text = btSub() }, 900L)
         }
         card.addView(btRow, matchWrap)
         card.addView(divider(activity, px))
 
-        val dndOn = { isDndOn(activity) }
-        val focusRow = toggleRow(activity, px, "☾", activity.getString(R.string.midesk_cc_focus), if (dndOn()) activity.getString(R.string.midesk_cc_on) else activity.getString(R.string.midesk_cc_off)) {
+        val focusRow = toggleRow(activity, px, "☾", activity.getString(R.string.midesk_cc_focus), if (isDndOn(activity)) on else off) {
             val next = !isDndOn(activity)
             shell(activity, "settings put global zen_mode ${if (next) 1 else 0}")
-            (it.tag as? TextView)?.text = if (next) activity.getString(R.string.midesk_cc_on) else activity.getString(R.string.midesk_cc_off)
+            (it.tag as? TextView)?.text = if (next) on else off
+            handler.postDelayed({ (it.tag as? TextView)?.text = if (isDndOn(activity)) on else off }, 700L)
         }
         card.addView(focusRow, matchWrap)
+
+        // Wi-Fi and Bluetooth may be flipped from elsewhere (settings, tiles, shell): follow the system broadcasts.
+        val receiver =
+            object : BroadcastReceiver() {
+                override fun onReceive(context: Context?, intent: Intent?) {
+                    (wifiRow.tag as? TextView)?.text = wifiSub()
+                    (btRow.tag as? TextView)?.text = btSub()
+                }
+            }
+        val filter =
+            IntentFilter().apply {
+                addAction(android.net.wifi.WifiManager.WIFI_STATE_CHANGED_ACTION)
+                addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
+            }
+        val registered =
+            runCatching {
+                if (Build.VERSION.SDK_INT >= 33) {
+                    appContext.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+                } else {
+                    appContext.registerReceiver(receiver, filter)
+                }
+            }.isSuccess
+        if (registered) cleanups.add { runCatching { appContext.unregisterReceiver(receiver) } }
         return card
     }
 
-    /** The media card: track line plus the three transport glyphs. */
-    private fun mediaCard(activity: AppCompatActivity, px: (Int) -> Int): LinearLayout {
+    /** The media card: the current track (when notification access is granted) plus the three transport glyphs. */
+    private fun mediaCard(
+        activity: AppCompatActivity,
+        px: (Int) -> Int,
+        cleanups: MutableList<() -> Unit>,
+    ): LinearLayout {
         val card =
             LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
@@ -177,15 +223,16 @@ object MiDeskControlCenter {
                 background = rounded(cardColor, px(18))
                 setPadding(px(10), px(12), px(10), px(10))
             }
-        card.addView(
+        val titleView =
             TextView(activity).apply {
                 text = activity.getString(R.string.midesk_cc_not_playing)
                 setTextColor(ink)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
                 gravity = Gravity.CENTER
-            },
-            matchWrap,
-        )
+                maxLines = 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            }
+        card.addView(titleView, matchWrap)
         val row = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -205,6 +252,78 @@ object MiDeskControlCenter {
             )
         }
         card.addView(row, matchWrap)
+
+        // Now-playing line: reads the active media session, which Android only exposes with
+        // notification access (the same grant Bellatrix's media widgets use).
+        val appContext = activity.applicationContext
+        val component = ComponentName(appContext, MediaListener::class.java)
+        val notifications = appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val granted = runCatching { notifications.isNotificationListenerAccessGranted(component) }.getOrDefault(false)
+        if (granted) {
+            val sessions = appContext.getSystemService(MediaSessionManager::class.java)
+            val main = Handler(Looper.getMainLooper())
+            var current: MediaController? = null
+            fun pick(): MediaController? {
+                val all = runCatching { sessions.getActiveSessions(component) }.getOrNull().orEmpty()
+                return all.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: all.firstOrNull()
+            }
+            fun refresh() {
+                val c = current
+                val metadata = c?.metadata
+                val title =
+                    metadata?.getString(MediaMetadata.METADATA_KEY_TITLE)?.takeIf { it.isNotBlank() }
+                        ?: metadata?.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)?.takeIf { it.isNotBlank() }
+                val artist =
+                    metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST)?.takeIf { it.isNotBlank() }
+                        ?: metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST)?.takeIf { it.isNotBlank() }
+                titleView.text =
+                    when {
+                        title != null && artist != null -> "$title — $artist"
+                        title != null -> title
+                        artist != null -> artist
+                        else ->
+                            c?.packageName?.let { pkg ->
+                                runCatching {
+                                    appContext.packageManager
+                                        .getApplicationLabel(appContext.packageManager.getApplicationInfo(pkg, 0))
+                                        .toString()
+                                }.getOrNull()
+                            } ?: activity.getString(R.string.midesk_cc_not_playing)
+                    }
+            }
+            val callback =
+                object : MediaController.Callback() {
+                    override fun onMetadataChanged(metadata: MediaMetadata?) {
+                        refresh()
+                    }
+
+                    override fun onPlaybackStateChanged(state: PlaybackState?) {
+                        refresh()
+                    }
+
+                    override fun onSessionDestroyed() {
+                        refresh()
+                    }
+                }
+            fun bind() {
+                val next = pick()
+                if (next?.sessionToken == current?.sessionToken) {
+                    refresh()
+                    return
+                }
+                current?.unregisterCallback(callback)
+                current = next
+                next?.registerCallback(callback, main)
+                refresh()
+            }
+            val sessionListener = MediaSessionManager.OnActiveSessionsChangedListener { bind() }
+            runCatching { sessions.addOnActiveSessionsChangedListener(sessionListener, component, main) }
+            bind()
+            cleanups.add {
+                runCatching { sessions.removeOnActiveSessionsChangedListener(sessionListener) }
+                runCatching { current?.unregisterCallback(callback) }
+            }
+        }
         return card
     }
 

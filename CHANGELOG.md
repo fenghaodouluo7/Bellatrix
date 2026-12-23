@@ -24,6 +24,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Bel
 - Dock apps are editable: long-press Start (or any Dock icon → "Edit Dock…") opens a checklist of every app; confirm to apply the new pinned set (existing order kept, newly checked appended) — prefs, layout.toml and the visible Dock update together.
 - A recent-apps section sits to the right of the Dock icons behind a thin vertical divider: the last four apps MiDesk opened appear there, most recent first; tap to reopen, long-press to drop from the list.
 - The hidden Start Menu no longer leaves its search field showing above the navigation bar at startup: the whole Start Menu layout is `GONE` while hidden and becomes visible again when the sheet expands.
+- The menu bar's weather item keeps its last successful reading (location, temperature, hi/lo and hourly strip) in shared preferences: the status text and panel show it at launch before the network answers, keep showing it when a refresh fails, and refresh in the background once the cached reading is older than ten minutes.
+- The Control Centre stays in sync with the system: the Wi-Fi and Bluetooth rows follow their change broadcasts (a toggle flipped from Settings, a tile or the shell is reflected), and the media card shows the current track (`title — artist`) from the active media session when notification access is granted, updating with metadata and playback changes.
 
 ### Improved
 - Windows are rounded to 16 dp in every orientation; `values-land` used to force `app_window_radius` to 0 dp, which is why landscape windows had square corners.

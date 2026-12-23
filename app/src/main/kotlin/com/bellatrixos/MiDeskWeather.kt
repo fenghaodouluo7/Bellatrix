@@ -45,16 +45,90 @@ object MiDeskWeather {
     private var cached: Weather? = null
     private var loading = false
 
-    /** Compact status text: a condition glyph and the temperature. */
-    fun statusText(context: Context): String =
-        cached?.let { "${glyph(it.code)} ${it.temp}\u00B0" } ?: ""
+    private const val PREFS = "MiDeskWeather"
+    private const val KEY_CACHE = "cache"
+    private const val FRESH_MS = 10 * 60 * 1000L
+    private var fetchedAt = 0L
+    private var prefsLoaded = false
 
-    /** Fetches once in the background and hands control back on the main thread. */
-    fun ensure(context: Context, onReady: () -> Unit) {
-        if (cached != null || loading) {
-            if (cached != null) onReady()
-            return
+    /** Restores the last successful reading so the bar shows something before the network answers. */
+    private fun loadCache(context: Context) {
+        if (prefsLoaded) return
+        prefsLoaded = true
+        val raw =
+            runCatching {
+                context.applicationContext
+                    .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .getString(KEY_CACHE, null)
+            }.getOrNull() ?: return
+        runCatching {
+            val root = org.json.JSONObject(raw)
+            val hoursJson = root.optJSONArray("hours") ?: org.json.JSONArray()
+            val hours = ArrayList<Hour>(hoursJson.length())
+            for (i in 0 until hoursJson.length()) {
+                val h = hoursJson.getJSONObject(i)
+                hours.add(Hour(h.optString("label"), h.optInt("code"), h.optInt("temp")))
+            }
+            cached =
+                Weather(
+                    city = root.optString("city", context.getString(R.string.midesk_weather_location)),
+                    temp = root.optInt("temp"),
+                    code = root.optInt("code"),
+                    hi = root.optInt("hi"),
+                    lo = root.optInt("lo"),
+                    hours = hours,
+                )
+            fetchedAt = root.optLong("fetchedAt", 0L)
         }
+    }
+
+    /** Saves the last successful reading for the next launch. */
+    private fun saveCache(context: Context, weather: Weather) {
+        runCatching {
+            val hoursJson = org.json.JSONArray()
+            for (hour in weather.hours) {
+                hoursJson.put(
+                    org.json.JSONObject()
+                        .put("label", hour.label)
+                        .put("code", hour.code)
+                        .put("temp", hour.temp),
+                )
+            }
+            val root =
+                org.json.JSONObject()
+                    .put("city", weather.city)
+                    .put("temp", weather.temp)
+                    .put("code", weather.code)
+                    .put("hi", weather.hi)
+                    .put("lo", weather.lo)
+                    .put("hours", hoursJson)
+                    .put("fetchedAt", System.currentTimeMillis())
+            context.applicationContext
+                .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit()
+                .putString(KEY_CACHE, root.toString())
+                .apply()
+            fetchedAt = System.currentTimeMillis()
+        }
+    }
+
+    /** Compact status text: a condition glyph and the temperature (cached from the last fetch). */
+    fun statusText(context: Context): String {
+        if (cached == null) loadCache(context)
+        return cached?.let { "${glyph(it.code)} ${it.temp}\u00B0" } ?: ""
+    }
+
+    /**
+     * Hands a cached reading back right away, then refreshes in the background: on a
+     * successful fetch [onReady] runs again with the new data. A failed refresh keeps
+     * showing the previous reading instead of clearing the bar.
+     */
+    fun ensure(context: Context, onReady: () -> Unit) {
+        if (cached == null) loadCache(context)
+        val current = cached
+        if (current != null) onReady()
+        if (loading) return
+        if (current != null && System.currentTimeMillis() - fetchedAt < FRESH_MS) return
         loading = true
         val appContext = context.applicationContext
         Thread {
@@ -63,6 +137,7 @@ object MiDeskWeather {
                 loading = false
                 if (weather != null) {
                     cached = weather
+                    saveCache(appContext, weather)
                     onReady()
                 }
             }
@@ -71,6 +146,7 @@ object MiDeskWeather {
 
     /** The detail panel: place, current, hi/lo, hourly strip and the open-weather row. */
     fun showPanel(activity: AppCompatActivity, anchor: View) {
+        if (cached == null) loadCache(activity)
         val px = { dp: Int -> (dp * activity.resources.displayMetrics.density).toInt() }
         val ink = 0xFF1D1D1F.toInt()
         val muted = 0xB36E6E73.toInt()
