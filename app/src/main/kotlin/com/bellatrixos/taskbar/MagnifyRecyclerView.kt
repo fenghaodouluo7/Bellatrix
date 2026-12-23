@@ -9,6 +9,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewParent
 import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
@@ -36,6 +37,20 @@ class MagnifyRecyclerView @JvmOverloads constructor(
         // Icons swell above the Dock's floor; nothing may clip them at the pill's edge.
         clipChildren = false
         clipToPadding = false
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // Walk the whole ancestor chain: an enlarged icon must be able to draw above
+        // the Dock pill, so no parent may clip its children.
+        var node: ViewParent? = parent
+        while (node != null) {
+            if (node is ViewGroup) {
+                node.clipChildren = false
+                node.clipToPadding = false
+            }
+            node = node.parent
+        }
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {

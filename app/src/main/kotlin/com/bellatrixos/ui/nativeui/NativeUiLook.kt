@@ -461,7 +461,9 @@ object NativeUiLook {
             if (radius != null) drawable.cornerRadius = radius.toFloat()
             view.background = drawable
             view.backgroundTintList = null
-            if (radius != null && props["clip"] as? Boolean != false) {
+            // The taskbar's rounded pill must never clip its children: MiDesk's Dock
+            // magnifies icons past the pill outline, so the taskbar surface opts out.
+            if (radius != null && props["clip"] as? Boolean != false && surface != "taskbar") {
                 view.outlineProvider = ViewOutlineProvider.BACKGROUND
                 view.clipToOutline = true
             }

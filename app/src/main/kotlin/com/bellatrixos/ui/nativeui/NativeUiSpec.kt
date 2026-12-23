@@ -233,6 +233,8 @@ object NativeUiSpec {
         border-width = 1
         radius = 22
         padding = [8, 4]
+        # Icons magnify past the pill (macOS Dock); the skin must not clip them to it.
+        clip = false
 
         [[rule]]
         surface = ["taskbar"]
