@@ -35,6 +35,7 @@ object MiDeskDockRecents {
         if (keys.isEmpty()) {
             divider.visibility = View.GONE
             container.visibility = View.GONE
+            fitList(activity, 0)
             return
         }
         divider.visibility = View.VISIBLE
@@ -71,6 +72,35 @@ object MiDeskDockRecents {
                     marginEnd = (3 * density).toInt()
                 },
             )
+        }
+        fitList(activity, keys.size)
+    }
+
+    /**
+     * Caps the pinned-app list so the divider and the recent apps always fit inside the
+     * pill. The list is a RecyclerView whose wrap_content measures its whole row at once;
+     * with many pins it ate all the room and squeezed the recents section to zero width.
+     */
+    private fun fitList(activity: MainActivity, recentCount: Int) {
+        val appList = activity.findViewById<View>(R.id.taskBarAppList) ?: return
+        val lp = appList.layoutParams as? LinearLayout.LayoutParams ?: return
+        val density = activity.resources.displayMetrics.density
+        val dp = { v: Float -> (v * density).toInt() }
+        val pill = activity.resources.displayMetrics.widthPixels - dp(24f)
+        val start = activity.findViewById<View>(R.id.btnStartMenu)
+        val startW = (start?.width?.takeIf { it > 0 } ?: dp(58f)) + dp(6f)
+        val dividerW = dp(1f) + dp(12f)
+        val recentW = if (recentCount > 0) recentCount * dp(40f) + dp(10f) else 0
+        val budget = (pill - dp(16f) - startW - dividerW - recentW - dp(12f)).coerceAtLeast(0)
+        val list = appList as? androidx.recyclerview.widget.RecyclerView
+        val count = list?.adapter?.itemCount ?: 0
+        val first = list?.getChildAt(0)
+        val step = (first?.width?.takeIf { it > 0 } ?: dp(53f)) + dp(6f)
+        val needed = count * step + dp(6f)
+        val width = if (count == 0) 0 else minOf(needed, budget)
+        if (lp.width != width) {
+            lp.width = width
+            appList.layoutParams = lp
         }
     }
 
