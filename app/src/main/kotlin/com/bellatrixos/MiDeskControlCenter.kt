@@ -8,14 +8,15 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.net.wifi.WifiManager
 import android.os.Build
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
-import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -33,14 +34,14 @@ import com.bellatrixos.adb.AdbBridge
 import com.bellatrixos.widgets.runtime.MediaListener
 
 /**
- * The MiDesk control centre: the macOS-style glass panel that opens from the
- * menu bar's status cluster. Connectivity and focus toggles on the left, media
- * transport on the right, quick buttons and brightness/volume sliders below —
- * the same shape as the macOS Control Centre in the design reference.
+ * The MiDesk control centre, laid out after the macOS / iOS control centre in the
+ * reference: a column of glass pill toggles (Wi-Fi, Bluetooth, Focus) beside a
+ * media card, round quick-action buttons with a Focus-style pill, then the
+ * brightness and volume cards with icons at both ends of each slider.
  *
- * Toggles that ordinary apps cannot flip (Wi-Fi, Do Not Disturb, brightness,
- * screenshots) run as the shell through Shizuku; volume and media keys use the
- * standard Android APIs.
+ * Toggles that ordinary apps cannot flip (Wi-Fi, Bluetooth, Do Not Disturb,
+ * brightness, screenshots) run as the shell through Shizuku; volume and media
+ * keys use the standard Android APIs.
  */
 object MiDeskControlCenter {
     private val handler = Handler(Looper.getMainLooper())
@@ -51,6 +52,7 @@ object MiDeskControlCenter {
     // Liquid-glass look: translucent white cards with a light inner stroke.
     private val cardColor = 0x99FFFFFF.toInt()
     private val accent = 0xFF0A84FF.toInt()
+    private val iconOff = 0xFF8E8E93.toInt()
 
     fun show(activity: AppCompatActivity, anchor: View) {
         if (popup?.isShowing == true) {
@@ -67,51 +69,73 @@ object MiDeskControlCenter {
                 background =
                     GradientDrawable().apply {
                         setColor(0xB3F2F2F7.toInt())
-                        cornerRadius = px(24).toFloat()
+                        cornerRadius = px(26).toFloat()
                         setStroke(px(1), 0x80FFFFFF.toInt())
                     }
             }
 
         val cleanups = ArrayList<() -> Unit>()
-        val top = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
-        top.addView(connectivityCard(activity, px, cleanups), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = px(6) })
-        top.addView(mediaCard(activity, px, cleanups), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = px(6) })
-        panel.addView(top, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        val top = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val pillGap = px(5)
+        val column = column(activity, px, cleanups)
+        val colHeight = px(44) * 3 + pillGap * 2
+        top.addView(
+            column,
+            LinearLayout.LayoutParams(0, colHeight, 1f).apply { marginEnd = px(6) },
+        )
+        top.addView(
+            mediaCard(activity, px, cleanups, colHeight),
+            LinearLayout.LayoutParams(0, colHeight, 1f).apply { marginStart = px(6) },
+        )
+        panel.addView(top, matchWrap)
 
         val quick = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, px(6), 0, 0)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(px(2), px(8), px(2), 0)
         }
         quick.addView(
-            quickButton(activity, px, "⌗", activity.getString(R.string.midesk_cc_screenshot)) {
+            roundButton(activity, px, "⌗", activity.getString(R.string.midesk_cc_screenshot)) {
                 shell(activity, "input keyevent 120")
             },
-            LinearLayout.LayoutParams(0, px(64), 1f).apply { marginEnd = px(6) },
+            LinearLayout.LayoutParams(0, px(62), 1f).apply { marginEnd = px(4) },
         )
         quick.addView(
-            quickButton(activity, px, "⚿", activity.getString(R.string.midesk_cc_lock)) {
+            roundButton(activity, px, "⚿", activity.getString(R.string.midesk_cc_lock)) {
                 shell(activity, "input keyevent KEYCODE_SLEEP")
             },
-            LinearLayout.LayoutParams(0, px(64), 1f).apply { marginStart = px(3); marginEnd = px(3) },
+            LinearLayout.LayoutParams(0, px(62), 1f).apply { marginStart = px(4); marginEnd = px(4) },
         )
         quick.addView(
-            quickButton(activity, px, "☀", activity.getString(R.string.midesk_cc_display)) {
+            pillButton(activity, px, "☀", activity.getString(R.string.midesk_cc_display)) {
                 runCatching {
                     activity.startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
             },
-            LinearLayout.LayoutParams(0, px(64), 1f).apply { marginStart = px(6) },
+            LinearLayout.LayoutParams(0, px(62), 1f).apply { marginStart = px(4) },
         )
-        panel.addView(quick, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        panel.addView(quick, matchWrap)
 
         panel.addView(
-            sliderCard(activity, px, "☀", activity.getString(R.string.midesk_cc_display), brightnessOf(activity), 255) { value ->
+            sliderCard(
+                activity,
+                px,
+                "☀",
+                activity.getString(R.string.midesk_cc_display),
+                brightnessOf(activity),
+                255,
+                "☀",
+                "☀",
+            ) { value ->
                 shellDebounced(
                     activity,
                     "settings put system screen_brightness_mode 0; settings put system screen_brightness $value",
                 )
             },
-            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = px(6) },
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = px(8) },
         )
 
         val audio = activity.getSystemService(Context.AUDIO_SERVICE) as AudioManager
@@ -123,12 +147,14 @@ object MiDeskControlCenter {
                 activity.getString(R.string.midesk_cc_volume),
                 audio.getStreamVolume(AudioManager.STREAM_MUSIC),
                 audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
+                "♪",
+                "♫",
             ) { value -> audio.setStreamVolume(AudioManager.STREAM_MUSIC, value, 0) },
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = px(6) },
         )
 
         val window =
-            PopupWindow(panel, px(340), ViewGroup.LayoutParams.WRAP_CONTENT, true).apply {
+            PopupWindow(panel, px(368), ViewGroup.LayoutParams.WRAP_CONTENT, true).apply {
                 elevation = px(10).toFloat()
                 isOutsideTouchable = true
                 setOnDismissListener {
@@ -136,53 +162,57 @@ object MiDeskControlCenter {
                     popup = null
                 }
             }
-        window.showAsDropDown(anchor, -(px(340) - anchor.width) / 2, px(4))
+        window.showAsDropDown(anchor, -(px(368) - anchor.width) / 2, px(4))
         popup = window
     }
 
-    /** Wi-Fi / Bluetooth / Focus toggles with their state underneath, kept in sync with the system. */
-    private fun connectivityCard(
+    /** Wi-Fi / Bluetooth / Focus: a column of glass pills with a coloured round icon. */
+    private fun column(
         activity: AppCompatActivity,
         px: (Int) -> Int,
         cleanups: MutableList<() -> Unit>,
     ): LinearLayout {
-        val card =
-            LinearLayout(activity).apply {
-                orientation = LinearLayout.VERTICAL
-                background = rounded(cardColor, px(18))
-                setPadding(px(4), px(4), px(4), px(4))
-            }
-
+        val col = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
         val appContext = activity.applicationContext
         val on = activity.getString(R.string.midesk_cc_on)
         val off = activity.getString(R.string.midesk_cc_off)
-        val wifiManager = appContext.getSystemService(Context.WIFI_SERVICE) as android.net.wifi.WifiManager
-        val wifiSub = { if (wifiManager.isWifiEnabled) on else off }
-        val wifiRow = toggleRow(activity, px, "◉", activity.getString(R.string.midesk_cc_wifi), wifiSub()) {
+        val wifiManager = appContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+        val wifiSub = {
+            if (!wifiManager.isWifiEnabled) {
+                off
+            } else {
+                val ssid =
+                    runCatching { wifiManager.connectionInfo?.ssid }.getOrNull()
+                        ?.trim('"')
+                        ?.takeIf { it.isNotBlank() && it != "<unknown ssid>" }
+                ssid ?: on
+            }
+        }
+        val wifiRow = togglePill(activity, px, "◉", activity.getString(R.string.midesk_cc_wifi), wifiSub()) {
             val enable = !wifiManager.isWifiEnabled
             shell(activity, "svc wifi ${if (enable) "enable" else "disable"}")
             handler.postDelayed({ (it.tag as? TextView)?.text = wifiSub() }, 900L)
         }
-        card.addView(wifiRow, matchWrap)
-        card.addView(divider(activity, px))
+        col.addView(wifiRow, pillLp(px(5), 0))
+        col.addView(spacer(activity, px), LinearLayout.LayoutParams(1, px(5)))
 
         val btSub = { if (bluetoothOf(activity)?.isEnabled == true) on else off }
-        val btRow = toggleRow(activity, px, "✳", activity.getString(R.string.midesk_cc_bluetooth), btSub()) {
+        val btRow = togglePill(activity, px, "✳", activity.getString(R.string.midesk_cc_bluetooth), btSub()) {
             val enable = bluetoothOf(activity)?.isEnabled != true
             // Android 13+ blocks apps from flipping Bluetooth; the shell (Shizuku) may.
             shell(activity, "svc bluetooth ${if (enable) "enable" else "disable"}")
             handler.postDelayed({ (it.tag as? TextView)?.text = btSub() }, 1200L)
         }
-        card.addView(btRow, matchWrap)
-        card.addView(divider(activity, px))
+        col.addView(btRow, pillLp(0, 0))
+        col.addView(spacer(activity, px), LinearLayout.LayoutParams(1, px(5)))
 
-        val focusRow = toggleRow(activity, px, "☾", activity.getString(R.string.midesk_cc_focus), if (isDndOn(activity)) on else off) {
+        val focusRow = togglePill(activity, px, "☾", activity.getString(R.string.midesk_cc_focus), if (isDndOn(activity)) on else off) {
             val next = !isDndOn(activity)
             shell(activity, "settings put global zen_mode ${if (next) 1 else 0}")
             (it.tag as? TextView)?.text = if (next) on else off
             handler.postDelayed({ (it.tag as? TextView)?.text = if (isDndOn(activity)) on else off }, 700L)
         }
-        card.addView(focusRow, matchWrap)
+        col.addView(focusRow, pillLp(0, 0))
 
         // Wi-Fi and Bluetooth may be flipped from elsewhere (settings, tiles, shell): follow the system broadcasts.
         val receiver =
@@ -194,7 +224,7 @@ object MiDeskControlCenter {
             }
         val filter =
             IntentFilter().apply {
-                addAction(android.net.wifi.WifiManager.WIFI_STATE_CHANGED_ACTION)
+                addAction(WifiManager.WIFI_STATE_CHANGED_ACTION)
                 addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
             }
         val registered =
@@ -206,42 +236,124 @@ object MiDeskControlCenter {
                 }
             }.isSuccess
         if (registered) cleanups.add { runCatching { appContext.unregisterReceiver(receiver) } }
-        return card
+        return col
     }
 
-    /** The media card: the current track (when notification access is granted) plus the three transport glyphs. */
+    private fun pillLp(top: Int, bottom: Int) =
+        LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = top
+            bottomMargin = bottom
+        }
+
+    private fun spacer(activity: AppCompatActivity, px: (Int) -> Int): View =
+        View(activity).apply { layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(1)).apply {} }
+
+    /** One glass pill: round coloured icon, title and a muted subtitle (state / SSID). */
+    private fun togglePill(
+        activity: AppCompatActivity,
+        px: (Int) -> Int,
+        glyph: String,
+        title: String,
+        subtitle: String,
+        onClick: (View) -> Unit,
+    ): LinearLayout {
+        val row =
+            LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background = rounded(cardColor, px(22))
+                setPadding(px(4), px(4), px(8), px(4))
+            }
+        val icon =
+            TextView(activity).apply {
+                text = glyph
+                setTextColor(0xFFFFFFFF.toInt())
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+                gravity = Gravity.CENTER
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(accent)
+                }
+                layoutParams = LinearLayout.LayoutParams(px(36), px(36))
+            }
+        val text =
+            LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(px(8), 0, 0, 0)
+            }
+        val titleView =
+            TextView(activity).apply {
+                this.text = title
+                setTextColor(ink)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                includeFontPadding = false
+            }
+        val subtitleView =
+            TextView(activity).apply {
+                this.text = subtitle
+                setTextColor(muted)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+                includeFontPadding = false
+            }
+        text.addView(titleView, matchWrap)
+        text.addView(subtitleView, matchWrap)
+        row.addView(icon)
+        row.addView(text, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        row.tag = subtitleView
+        row.setOnClickListener { onClick(it) }
+        return row
+    }
+
+    /** The media card: album-art tile, now-playing line and the three transport buttons. */
     private fun mediaCard(
         activity: AppCompatActivity,
         px: (Int) -> Int,
         cleanups: MutableList<() -> Unit>,
+        height: Int,
     ): LinearLayout {
         val card =
             LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                background = rounded(cardColor, px(18))
-                setPadding(px(10), px(12), px(10), px(10))
+                background = rounded(cardColor, px(22))
+                setPadding(px(10), px(10), px(10), px(6))
+                minimumHeight = height
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, height)
             }
+        val album =
+            TextView(activity).apply {
+                text = "♪"
+                setTextColor(0xFF0A84FF.toInt())
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+                gravity = Gravity.CENTER
+                background =
+                    GradientDrawable().apply {
+                        setColor(0x3D0A84FF.toInt())
+                        cornerRadius = px(10).toFloat()
+                    }
+            }
+        card.addView(album, LinearLayout.LayoutParams(px(40), px(40)))
         val titleView =
             TextView(activity).apply {
                 text = activity.getString(R.string.midesk_cc_not_playing)
                 setTextColor(ink)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-                gravity = Gravity.CENTER
+                gravity = Gravity.START
                 maxLines = 2
                 ellipsize = android.text.TextUtils.TruncateAt.END
+                setPadding(0, px(6), 0, 0)
             }
+        card.addView(titleView, matchWrap)
         val hintView =
             TextView(activity).apply {
                 text = ""
                 setTextColor(muted)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
-                gravity = Gravity.CENTER
+                gravity = Gravity.START
                 includeFontPadding = false
                 visibility = View.GONE
             }
-        card.addView(titleView, matchWrap)
         card.addView(hintView, matchWrap)
+        card.addView(View(activity), LinearLayout.LayoutParams(1, 0, 1f))
 
         val appContext = activity.applicationContext
         val component = ComponentName(appContext, MediaListener::class.java)
@@ -286,7 +398,7 @@ object MiDeskControlCenter {
         val row = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(0, px(10), 0, 0)
+            setPadding(0, px(4), 0, 0)
         }
         val buttons = ArrayList<TextView>()
         for ((glyph, code) in listOf("◀◀" to KeyEvent.KEYCODE_MEDIA_PREVIOUS, "▶" to KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, "▶▶" to KeyEvent.KEYCODE_MEDIA_NEXT)) {
@@ -294,7 +406,7 @@ object MiDeskControlCenter {
                 TextView(activity).apply {
                     text = glyph
                     setTextColor(ink)
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
                     gravity = Gravity.CENTER
                     maxLines = 1
                     includeFontPadding = false
@@ -302,8 +414,6 @@ object MiDeskControlCenter {
                     setOnClickListener { transport(code) }
                 }
             buttons.add(button)
-            // Equal thirds: earlier a MATCH_PARENT child filled the whole row and hid the rest,
-            // and WRAP_CONTENT let the next-track glyph wrap onto a second line.
             row.addView(button, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         }
         val playButton = buttons[1]
@@ -312,8 +422,6 @@ object MiDeskControlCenter {
         card.setOnClickListener(openMedia)
         titleView.setOnClickListener(openMedia)
 
-        // Now-playing line: reads the active media session, which Android only exposes with
-        // notification access (the same grant Bellatrix's media widgets use).
         if (granted) {
             val sessions = appContext.getSystemService(MediaSessionManager::class.java)
             val main = Handler(Looper.getMainLooper())
@@ -385,40 +493,79 @@ object MiDeskControlCenter {
         return card
     }
 
-    private fun quickButton(
+    /** A round quick-action button with its label below (screenshot, lock). */
+    private fun roundButton(
         activity: AppCompatActivity,
         px: (Int) -> Int,
         glyph: String,
         label: String,
         onClick: () -> Unit,
     ): LinearLayout {
-        val card =
+        val cell =
             LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                background = rounded(cardColor, px(18))
                 setOnClickListener { onClick() }
             }
-        card.addView(
+        val circle =
             TextView(activity).apply {
                 text = glyph
                 setTextColor(ink)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
                 gravity = Gravity.CENTER
-            },
-            matchWrap,
-        )
-        card.addView(
+                background = rounded(cardColor, px(22))
+            }
+        cell.addView(circle, LinearLayout.LayoutParams(px(46), px(46)))
+        cell.addView(
             TextView(activity).apply {
                 text = label
                 setTextColor(muted)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
                 gravity = Gravity.CENTER
                 includeFontPadding = false
+                setPadding(0, px(3), 0, 0)
             },
-            matchWrap,
+            wrapWrap,
         )
-        return card
+        return cell
+    }
+
+    /** A glass pill quick action with a round glyph (Display). */
+    private fun pillButton(
+        activity: AppCompatActivity,
+        px: (Int) -> Int,
+        glyph: String,
+        label: String,
+        onClick: () -> Unit,
+    ): LinearLayout {
+        val pill =
+            LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+                background = rounded(cardColor, px(24))
+                setOnClickListener { onClick() }
+            }
+        pill.addView(
+            TextView(activity).apply {
+                text = glyph
+                setTextColor(ink)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+                gravity = Gravity.CENTER
+            },
+            LinearLayout.LayoutParams(px(34), px(34)),
+        )
+        pill.addView(
+            TextView(activity).apply {
+                text = label
+                setTextColor(ink)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                gravity = Gravity.CENTER_VERTICAL
+                includeFontPadding = false
+                setPadding(px(6), 0, px(4), 0)
+            },
+            wrapWrap,
+        )
+        return pill
     }
 
     private fun sliderCard(
@@ -428,22 +575,39 @@ object MiDeskControlCenter {
         label: String,
         startValue: Int,
         maxValue: Int,
+        lowGlyph: String,
+        highGlyph: String,
         onValue: (Int) -> Unit,
     ): LinearLayout {
         val card =
             LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
-                background = rounded(cardColor, px(18))
-                setPadding(px(12), px(8), px(12), px(8))
+                background = rounded(cardColor, px(22))
+                setPadding(px(12), px(10), px(12), px(8))
             }
         card.addView(
             TextView(activity).apply {
                 text = "$glyph  $label"
                 setTextColor(ink)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
                 includeFontPadding = false
             },
             matchWrap,
+        )
+        val sliderRow =
+            LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, px(4), 0, 0)
+            }
+        sliderRow.addView(
+            TextView(activity).apply {
+                text = lowGlyph
+                setTextColor(muted)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                gravity = Gravity.CENTER
+            },
+            wrapWrap,
         )
         val bar =
             SeekBar(activity).apply {
@@ -458,63 +622,23 @@ object MiDeskControlCenter {
                         }
 
                         override fun onStartTrackingTouch(sb: SeekBar?) {}
+
                         override fun onStopTrackingTouch(sb: SeekBar?) {}
                     },
                 )
             }
-        card.addView(bar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-        return card
-    }
-
-    private fun toggleRow(
-        activity: AppCompatActivity,
-        px: (Int) -> Int,
-        glyph: String,
-        title: String,
-        subtitle: String,
-        onClick: (View) -> Unit,
-    ): LinearLayout {
-        val row =
-            LinearLayout(activity).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(px(8), px(6), px(8), px(6))
-            }
-        val icon =
+        sliderRow.addView(bar, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        sliderRow.addView(
             TextView(activity).apply {
-                text = glyph
-                setTextColor(accent)
+                text = highGlyph
+                setTextColor(muted)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
                 gravity = Gravity.CENTER
-                background = rounded(0xF2FFFFFF.toInt(), px(15))
-                layoutParams = LinearLayout.LayoutParams(px(30), px(30))
-            }
-        val text =
-            LinearLayout(activity).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(px(10), 0, 0, 0)
-            }
-        val titleView =
-            TextView(activity).apply {
-                this.text = title
-                setTextColor(ink)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-                includeFontPadding = false
-            }
-        val subtitleView =
-            TextView(activity).apply {
-                this.text = subtitle
-                setTextColor(muted)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
-                includeFontPadding = false
-            }
-        text.addView(titleView, matchWrap)
-        text.addView(subtitleView, matchWrap)
-        row.addView(icon, LinearLayout.LayoutParams(px(30), px(30)))
-        row.addView(text, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        row.tag = subtitleView
-        row.setOnClickListener { onClick(it) }
-        return row
+            },
+            wrapWrap,
+        )
+        card.addView(sliderRow, matchWrap)
+        return card
     }
 
     private val matchWrap =
@@ -527,16 +651,6 @@ object MiDeskControlCenter {
             setColor(color)
             cornerRadius = radius.toFloat()
             setStroke(1, 0x66FFFFFF)
-        }
-
-    private fun divider(activity: AppCompatActivity, px: (Int) -> Int): View =
-        View(activity).apply {
-            setBackgroundColor(0x1A000000)
-            layoutParams =
-                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1).apply {
-                    marginStart = px(42)
-                    marginEnd = px(10)
-                }
         }
 
     private fun brightnessOf(activity: AppCompatActivity): Int =

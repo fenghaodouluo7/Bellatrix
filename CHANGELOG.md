@@ -28,6 +28,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Bel
 - The Control Centre stays in sync with the system: the Wi-Fi and Bluetooth rows follow their change broadcasts (a toggle flipped from Settings, a tile or the shell is reflected), and the media card shows the current track (`title — artist`) from the active media session when notification access is granted, updating with metadata and playback changes.
 
 ### Improved
+- The Control Centre follows the macOS reference layout: a column of glass pills (Wi-Fi with the connected SSID, Bluetooth and Focus, each with a round blue icon), a media card with an album-art tile, now-playing line and transport row beside it, round Screenshot / Lock buttons plus a Display pill, then Display and Sound cards whose sliders carry icons at both ends.
+- The menu bar's right cluster follows the same reference: battery percentage, live transfer speed (↓ x KB/s), input-method badge (拼 / En), the drawn battery icon, a drawn Wi-Fi fan, a search button that opens the Start Menu, the drawn two-switch Control Centre icon, and the date + weekday + time.
 - Windows are rounded to 16 dp in every orientation; `values-land` used to force `app_window_radius` to 0 dp, which is why landscape windows had square corners.
 - The MiDesk debug workflow signs with a stable keystore from repository secrets instead of the per-run Android debug key, so a new build installs as an update over the previous one instead of failing with a signature mismatch.
 - The window clips its content to that rounded background (`FloatingLayout.clipToOutline`), so the title bar and file list follow the corner instead of drawing square over a rounded edge.

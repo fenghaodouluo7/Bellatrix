@@ -1,17 +1,22 @@
 package com.bellatrixos
 
+import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.media.AudioManager
+import android.net.TrafficStats
 import android.os.BatteryManager
+import android.os.Build
+import android.os.SystemClock
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -427,6 +432,25 @@ object MiDeskTopBar {
         return true
     }
 
+    /** "↓ 8 KB/s" style transfer speed. */
+    private fun formatSpeed(bytesPerSec: Double): String =
+        when {
+            bytesPerSec >= 1024 * 1024 -> String.format(Locale.US, "%.1f MB/s", bytesPerSec / (1024 * 1024))
+            bytesPerSec >= 1024 -> String.format(Locale.US, "%.0f KB/s", bytesPerSec / 1024)
+            else -> String.format(Locale.US, "%.0f B/s", bytesPerSec)
+        }
+
+    /** The input-method badge of the reference (拼 for a Chinese IME, En otherwise). */
+    private fun imeLabel(activity: AppCompatActivity): String {
+        val id =
+            runCatching { Settings.Secure.getString(activity.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD) }
+                .getOrNull().orEmpty().lowercase()
+        if (id.isEmpty()) return "拼"
+        val chinese =
+            listOf("pinyin", "sogou", "baidu", "iflytek", "miui", "xiaoai", "google", "inputmethod").any { id.contains(it) }
+        return if (chinese) "拼" else "En"
+    }
+
     private fun build(activity: AppCompatActivity, density: Float): LinearLayout {
         val px = { dp: Int -> (dp * density).toInt() }
         val ink = 0xFF1D1D1F.toInt()
@@ -500,42 +524,38 @@ object MiDeskTopBar {
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f),
         )
 
-        // The right cluster follows the reference: weather, sound, Wi-Fi, battery
-        // (icon with a bolt while charging, percentage to its right), the control
-        // centre button, then the clock.
-        val weather = label("")
-        val sound = label("")
-        val net = label(activity.getString(R.string.midesk_status_wifi))
+        // The right cluster mirrors the macOS menu bar reference: battery %, network
+        // speed, input-method badge, battery icon, Wi-Fi, search, Control Centre and
+        // the date + time.
         val batteryPercent = label("")
+        val speed = label("↓ 0 KB/s", size = 12f)
+        val ime = label("拼", size = 12f)
         val batteryIcon = BatteryIcon(activity)
-        val batteryBox =
-            LinearLayout(activity).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                // A custom View with WRAP_CONTENT is measured to the whole remaining width
-                // (View.getDefaultSize), which stretched the battery across the bar; pin its size.
-                addView(batteryIcon, LinearLayout.LayoutParams(px(25), px(12)))
-                addView(batteryPercent, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = px(3) })
-            }
-        val controlCentre = label("▦")
+        val wifiIcon = WifiIcon(activity)
+        val search = SearchIcon(activity)
+        val controlCentre = ControlCenterIcon(activity)
         val clock = label("")
         val openControlCentre =
             View.OnClickListener { anchor -> MiDeskControlCenter.show(activity, anchor) }
-        weather.setOnClickListener { MiDeskWeather.showPanel(activity, it) }
-        sound.setOnClickListener { soundPopover(activity, it) }
-        // Only the control centre glyph opens the panel; Wi-Fi and battery are display-only here.
+        // Only the Control Centre glyph opens the panel; the other items are display-only.
         controlCentre.setOnClickListener(openControlCentre)
+        search.setOnClickListener {
+            activity.findViewById<View>(R.id.btnStartMenu)?.takeIf { it.visibility == View.VISIBLE }?.performClick()
+        }
         clock.setOnClickListener { activity.findViewById<View>(R.id.btn_calendar)?.performClick() }
-        addWithMargin(bar, weather, 0)
-        addWithMargin(bar, sound, 12)
-        addWithMargin(bar, net, 12)
-        addWithMargin(bar, batteryBox, 12)
-        addWithMargin(bar, controlCentre, 10)
+        addWithMargin(bar, batteryPercent, 0)
+        addWithMargin(bar, speed, 8)
+        addWithMargin(bar, ime, 10)
+        bar.addView(batteryIcon, LinearLayout.LayoutParams(px(25), px(12)).apply { marginStart = px(10) })
+        bar.addView(wifiIcon, LinearLayout.LayoutParams(px(20), px(15)).apply { marginStart = px(9) })
+        bar.addView(search, LinearLayout.LayoutParams(px(15), px(15)).apply { marginStart = px(10) })
+        bar.addView(controlCentre, LinearLayout.LayoutParams(px(20), px(13)).apply { marginStart = px(10) })
         addWithMargin(bar, clock, 12)
 
         val batteryManager = activity.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
-        val audio = activity.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
         val handler = Handler(Looper.getMainLooper())
+        var lastRx = -1L
+        var lastTime = 0L
         val update =
             object : Runnable {
                 override fun run() {
@@ -547,26 +567,47 @@ object MiDeskTopBar {
                     batteryIcon.charging = batteryManager?.isCharging == true
                     batteryIcon.invalidate()
                     batteryPercent.text = percent?.let { activity.getString(R.string.midesk_status_battery, it) }.orEmpty()
-                    if (audio != null) {
-                        val volume =
-                            audio.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 /
-                                audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
-                        sound.text = "\u266A $volume%"
+                    val now = SystemClock.elapsedRealtime()
+                    val rx = runCatching { TrafficStats.getTotalRxBytes() }.getOrDefault(-1L)
+                    if (lastRx >= 0 && rx >= lastRx && now > lastTime) {
+                        val bytesPerSec = (rx - lastRx) * 1000.0 / (now - lastTime)
+                        speed.text = "↓ " + formatSpeed(bytesPerSec)
                     }
-                    weather.text = MiDeskWeather.statusText(activity)
-                    clock.text = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
-                    handler.postDelayed(this, 30_000L)
+                    lastRx = rx
+                    lastTime = now
+                    ime.text = imeLabel(activity)
+                    clock.text = SimpleDateFormat("M月d日 E HH:mm", Locale.getDefault()).format(Date())
+                    handler.postDelayed(this, 2_000L)
                 }
             }
-        MiDeskWeather.ensure(activity) { weather.text = MiDeskWeather.statusText(activity) }
+        val imeFilter = IntentFilter(Intent.ACTION_INPUT_METHOD_CHANGED)
+        val imeReceiver =
+            object : BroadcastReceiver() {
+                override fun onReceive(context: Context?, intent: Intent?) {
+                    ime.text = imeLabel(activity)
+                }
+            }
+        var imeRegistered = false
         bar.addOnAttachStateChangeListener(
             object : View.OnAttachStateChangeListener {
                 override fun onViewAttachedToWindow(v: View) {
+                    runCatching {
+                        if (Build.VERSION.SDK_INT >= 33) {
+                            activity.registerReceiver(imeReceiver, imeFilter, Context.RECEIVER_NOT_EXPORTED)
+                        } else {
+                            activity.registerReceiver(imeReceiver, imeFilter)
+                        }
+                        imeRegistered = true
+                    }
                     update.run()
                 }
 
                 override fun onViewDetachedFromWindow(v: View) {
                     handler.removeCallbacks(update)
+                    if (imeRegistered) {
+                        imeRegistered = false
+                        runCatching { activity.unregisterReceiver(imeReceiver) }
+                    }
                 }
             },
         )
@@ -612,6 +653,66 @@ object MiDeskTopBar {
         panel.addView(bar, LinearLayout.LayoutParams(px(220), LinearLayout.LayoutParams.WRAP_CONTENT))
         PopupWindow(panel, LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT, true)
             .showAsDropDown(anchor, -px(40), px(4))
+    }
+
+    /** The menu bar's drawn Wi-Fi fan: three arcs over a dot. */
+    private class WifiIcon(context: Context) : View(context) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        override fun onDraw(canvas: Canvas) {
+            val w = width.toFloat()
+            val h = height.toFloat()
+            paint.color = 0xFF1D1D1F.toInt()
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = h * 0.10f
+            paint.strokeCap = Paint.Cap.ROUND
+            val cx = w / 2f
+            val cy = h * 1.02f
+            for (i in 0..2) {
+                val radius = h * (0.86f - i * 0.26f)
+                canvas.drawArc(cx - radius, cy - radius, cx + radius, cy + radius, 225f, 90f, false, paint)
+            }
+            paint.style = Paint.Style.FILL
+            canvas.drawCircle(cx, h * 0.86f, h * 0.10f, paint)
+        }
+    }
+
+    /** The menu bar's drawn magnifier. */
+    private class SearchIcon(context: Context) : View(context) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        override fun onDraw(canvas: Canvas) {
+            val w = width.toFloat()
+            val h = height.toFloat()
+            paint.color = 0xFF1D1D1F.toInt()
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = h * 0.11f
+            paint.strokeCap = Paint.Cap.ROUND
+            val r = w * 0.32f
+            canvas.drawCircle(w * 0.42f, h * 0.42f, r, paint)
+            canvas.drawLine(w * 0.66f, h * 0.66f, w * 0.95f, h * 0.95f, paint)
+        }
+    }
+
+    /** The macOS-style Control Centre mark: two stacked switches with a knob each. */
+    private class ControlCenterIcon(context: Context) : View(context) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        override fun onDraw(canvas: Canvas) {
+            val w = width.toFloat()
+            val h = height.toFloat()
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = h * 0.13f
+            paint.color = 0xFF1D1D1F.toInt()
+            val r = h * 0.20f
+            val top = h * 0.26f
+            val bottom = h * 0.74f
+            canvas.drawRoundRect(h * 0.10f, top - r, w - h * 0.10f, top + r, r, r, paint)
+            canvas.drawRoundRect(h * 0.10f, bottom - r, w - h * 0.10f, bottom + r, r, r, paint)
+            paint.style = Paint.Style.FILL
+            canvas.drawCircle(w * 0.68f, top, r * 0.62f, paint)
+            canvas.drawCircle(w * 0.32f, bottom, r * 0.62f, paint)
+        }
     }
 
     /** A small drawn battery: outline, level fill and a bolt while charging. */
