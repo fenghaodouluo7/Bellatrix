@@ -523,8 +523,7 @@ object MiDeskTopBar {
             View.OnClickListener { anchor -> MiDeskControlCenter.show(activity, anchor) }
         weather.setOnClickListener { MiDeskWeather.showPanel(activity, it) }
         sound.setOnClickListener { soundPopover(activity, it) }
-        net.setOnClickListener(openControlCentre)
-        batteryBox.setOnClickListener(openControlCentre)
+        // Only the control centre glyph opens the panel; Wi-Fi and battery are display-only here.
         controlCentre.setOnClickListener(openControlCentre)
         clock.setOnClickListener { activity.findViewById<View>(R.id.btn_calendar)?.performClick() }
         addWithMargin(bar, weather, 0)

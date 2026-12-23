@@ -37,6 +37,7 @@
     <string name="midesk_cc_bluetooth">蓝牙</string>
     <string name="midesk_cc_focus">专注模式</string>
     <string name="midesk_cc_not_playing">未在播放</string>
+    <string name="midesk_cc_media_access">点按开启通知使用权</string>
     <string name="midesk_cc_screenshot">截屏</string>
     <string name="midesk_cc_lock">锁定</string>
     <string name="midesk_cc_display">显示</string>

@@ -37,6 +37,7 @@
     <string name="midesk_cc_bluetooth">Bluetooth</string>
     <string name="midesk_cc_focus">Focus</string>
     <string name="midesk_cc_not_playing">Not Playing</string>
+    <string name="midesk_cc_media_access">Tap to allow notification access</string>
     <string name="midesk_cc_screenshot">Screenshot</string>
     <string name="midesk_cc_lock">Lock</string>
     <string name="midesk_cc_display">Display</string>

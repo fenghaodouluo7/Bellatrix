@@ -1491,6 +1491,8 @@ class MainActivity : AppCompatActivity(), MainActivityIn, OnVolumeChangeListener
         }
         // Navigation.a shows the system bars again; MiDesk's menu bar owns the top edge.
         if (MiDeskTopBar.isAttached) com.bellatrixos.ui.showStatusBar(this, false)
+        // The Dock's divider and recent-apps section follow whatever was opened last; re-attach on every resume.
+        MiDeskDockRecents.attach(this)
         val wallpaperVideoManager = this.l1
         wallpaperVideoManager?.a()
     }

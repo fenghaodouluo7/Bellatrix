@@ -37,6 +37,7 @@
     <string name="midesk_cc_bluetooth">Bluetooth</string>
     <string name="midesk_cc_focus">Fokus</string>
     <string name="midesk_cc_not_playing">Tidak diputar</string>
+    <string name="midesk_cc_media_access">Ketuk untuk mengizinkan akses notifikasi</string>
     <string name="midesk_cc_screenshot">Tangkapan layar</string>
     <string name="midesk_cc_lock">Kunci</string>
     <string name="midesk_cc_display">Tampilan</string>

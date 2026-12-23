@@ -168,11 +168,10 @@ object MiDeskControlCenter {
 
         val btSub = { if (bluetoothOf(activity)?.isEnabled == true) on else off }
         val btRow = toggleRow(activity, px, "✳", activity.getString(R.string.midesk_cc_bluetooth), btSub()) {
-            val adapter = bluetoothOf(activity) ?: return@toggleRow
-            Thread {
-                if (adapter.isEnabled) adapter.disable() else adapter.enable()
-            }.start()
-            handler.postDelayed({ (it.tag as? TextView)?.text = btSub() }, 900L)
+            val enable = bluetoothOf(activity)?.isEnabled != true
+            // Android 13+ blocks apps from flipping Bluetooth; the shell (Shizuku) may.
+            shell(activity, "svc bluetooth ${if (enable) "enable" else "disable"}")
+            handler.postDelayed({ (it.tag as? TextView)?.text = btSub() }, 1200L)
         }
         card.addView(btRow, matchWrap)
         card.addView(divider(activity, px))
@@ -232,43 +231,95 @@ object MiDeskControlCenter {
                 maxLines = 2
                 ellipsize = android.text.TextUtils.TruncateAt.END
             }
+        val hintView =
+            TextView(activity).apply {
+                text = ""
+                setTextColor(muted)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+                gravity = Gravity.CENTER
+                includeFontPadding = false
+                visibility = View.GONE
+            }
         card.addView(titleView, matchWrap)
+        card.addView(hintView, matchWrap)
+
+        val appContext = activity.applicationContext
+        val component = ComponentName(appContext, MediaListener::class.java)
+        val notifications = appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val granted = runCatching { notifications.isNotificationListenerAccessGranted(component) }.getOrDefault(false)
+        var controller: MediaController? = null
+
+        fun openAccessSettings() {
+            val list = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (Build.VERSION.SDK_INT < 30) {
+                runCatching { activity.startActivity(list) }
+                return
+            }
+            val detail =
+                Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                    .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, component.flattenToString())
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching { activity.startActivity(detail) }.onFailure { runCatching { activity.startActivity(list) } }
+        }
+
+        fun openPlayingApp() {
+            val pkg = controller?.packageName ?: return
+            val launch = appContext.packageManager.getLaunchIntentForPackage(pkg) ?: return
+            runCatching { activity.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        }
+
+        fun transport(code: Int) {
+            val c = controller
+            if (c != null) {
+                val controls = c.transportControls
+                when (code) {
+                    KeyEvent.KEYCODE_MEDIA_PREVIOUS -> controls.skipToPrevious()
+                    KeyEvent.KEYCODE_MEDIA_NEXT -> controls.skipToNext()
+                    else ->
+                        if (c.playbackState?.state == PlaybackState.STATE_PLAYING) controls.pause() else controls.play()
+                }
+            } else {
+                dispatchMedia(activity, code)
+            }
+        }
+
         val row = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             setPadding(0, px(10), 0, 0)
         }
-        for ((glyph, code) in listOf("⏮" to KeyEvent.KEYCODE_MEDIA_PREVIOUS, "⏯" to KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, "⏭" to KeyEvent.KEYCODE_MEDIA_NEXT)) {
-            row.addView(
+        val buttons = ArrayList<TextView>()
+        for ((glyph, code) in listOf("◀◀" to KeyEvent.KEYCODE_MEDIA_PREVIOUS, "▶" to KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, "▶▶" to KeyEvent.KEYCODE_MEDIA_NEXT)) {
+            val button =
                 TextView(activity).apply {
                     text = glyph
                     setTextColor(ink)
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
                     gravity = Gravity.CENTER
-                    setPadding(px(12), px(2), px(12), px(2))
-                    setOnClickListener { dispatchMedia(activity, code) }
-                },
-                matchWrap,
-            )
+                    setPadding(px(10), px(2), px(10), px(2))
+                    setOnClickListener { transport(code) }
+                }
+            buttons.add(button)
+            // WRAP_CONTENT: a MATCH_PARENT child in a horizontal row fills the whole row and pushes the rest off-screen.
+            row.addView(button, wrapWrap)
         }
+        val playButton = buttons[1]
         card.addView(row, matchWrap)
+        val openMedia = View.OnClickListener { if (!granted) openAccessSettings() else openPlayingApp() }
+        card.setOnClickListener(openMedia)
+        titleView.setOnClickListener(openMedia)
 
         // Now-playing line: reads the active media session, which Android only exposes with
         // notification access (the same grant Bellatrix's media widgets use).
-        val appContext = activity.applicationContext
-        val component = ComponentName(appContext, MediaListener::class.java)
-        val notifications = appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val granted = runCatching { notifications.isNotificationListenerAccessGranted(component) }.getOrDefault(false)
         if (granted) {
             val sessions = appContext.getSystemService(MediaSessionManager::class.java)
             val main = Handler(Looper.getMainLooper())
-            var current: MediaController? = null
             fun pick(): MediaController? {
                 val all = runCatching { sessions.getActiveSessions(component) }.getOrNull().orEmpty()
                 return all.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: all.firstOrNull()
             }
             fun refresh() {
-                val c = current
+                val c = controller
                 val metadata = c?.metadata
                 val title =
                     metadata?.getString(MediaMetadata.METADATA_KEY_TITLE)?.takeIf { it.isNotBlank() }
@@ -290,6 +341,7 @@ object MiDeskControlCenter {
                                 }.getOrNull()
                             } ?: activity.getString(R.string.midesk_cc_not_playing)
                     }
+                playButton.text = if (c?.playbackState?.state == PlaybackState.STATE_PLAYING) "❚❚" else "▶"
             }
             val callback =
                 object : MediaController.Callback() {
@@ -307,12 +359,12 @@ object MiDeskControlCenter {
                 }
             fun bind() {
                 val next = pick()
-                if (next?.sessionToken == current?.sessionToken) {
+                if (next?.sessionToken == controller?.sessionToken) {
                     refresh()
                     return
                 }
-                current?.unregisterCallback(callback)
-                current = next
+                controller?.unregisterCallback(callback)
+                controller = next
                 next?.registerCallback(callback, main)
                 refresh()
             }
@@ -321,8 +373,11 @@ object MiDeskControlCenter {
             bind()
             cleanups.add {
                 runCatching { sessions.removeOnActiveSessionsChangedListener(sessionListener) }
-                runCatching { current?.unregisterCallback(callback) }
+                runCatching { controller?.unregisterCallback(callback) }
             }
+        } else {
+            hintView.text = activity.getString(R.string.midesk_cc_media_access)
+            hintView.visibility = View.VISIBLE
         }
         return card
     }
@@ -461,6 +516,8 @@ object MiDeskControlCenter {
 
     private val matchWrap =
         LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+    private val wrapWrap =
+        LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
 
     private fun rounded(color: Int, radius: Int): GradientDrawable =
         GradientDrawable().apply {

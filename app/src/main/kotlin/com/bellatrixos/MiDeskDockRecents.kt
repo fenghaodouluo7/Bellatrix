@@ -17,25 +17,19 @@ object MiDeskDockRecents {
     private const val SHOW = 4
 
     private var activityRef: WeakReference<MainActivity>? = null
-    private var dividerRef: WeakReference<View>? = null
-    private var containerRef: WeakReference<LinearLayout>? = null
 
     fun attach(activity: MainActivity) {
-        val divider = activity.findViewById<View>(R.id.midesk_dock_divider) ?: return
-        val container = activity.findViewById<LinearLayout>(R.id.midesk_dock_recent) ?: return
         activityRef = WeakReference(activity)
-        dividerRef = WeakReference(divider)
-        containerRef = WeakReference(container)
         MiDeskRecents.listener = { refresh() }
         refresh()
     }
 
-    /** Rebuilds the icons; safe to call from any launcher refresh. */
+    /** Rebuilds the icons; safe to call from any launcher refresh (and after an activity recreation). */
     fun refresh() {
         val activity = activityRef?.get() ?: return
-        val divider = dividerRef?.get() ?: return
-        val container = containerRef?.get() ?: return
         if (activity.isFinishing || activity.isDestroyed) return
+        val divider = activity.findViewById<View>(R.id.midesk_dock_divider) ?: return
+        val container = activity.findViewById<LinearLayout>(R.id.midesk_dock_recent) ?: return
         val keys = MiDeskRecents.keys(activity).take(SHOW)
         container.removeAllViews()
         if (keys.isEmpty()) {

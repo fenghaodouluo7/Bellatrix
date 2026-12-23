@@ -45,6 +45,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Bel
 - `look.toml`'s `[palette]` never loaded: the TOML reader flattens a section's keys to `palette.<name>`, but `NativeUiSpec.parse` only looked for a nested table, so every palette name failed and the color properties of the Dock pill, Start Menu panel and window title bar were dropped. The flattened keys are read now.
 - `UIExplorer` opened full-screen even when a `window-rule` asked for `state = "floating"`: it applied window rules only when the window was already floating. Rules are applied on every open now, so the shipped 82% × 80% geometry takes effect.
 - A pin made from `ui.lua` updated prefs and `layout.toml` but not the visible taskbar, so a fresh install's Dock stayed at the stock three apps until a restart; `TaskBarStore.changed` now hands the new list to the adapter.
+- The control centre's media card showed only one transport glyph: each button was a `MATCH_PARENT` child of the horizontal row, so the first filled the row and pushed the rest off-screen. The three buttons now size to their content, drive the active media session's transport controls (falling back to media keys), and the "Not Playing" area opens the notification-access page when access is missing (or the playing app once it is granted).
+- Turning Bluetooth on or off from the control centre did nothing on Android 13+, where apps may no longer flip the adapter; the toggle now runs `svc bluetooth enable|disable` as the shell through Shizuku, like Wi-Fi.
+- Only the control-centre glyph in the menu bar opens the control centre now; the Wi-Fi and battery items no longer do.
+- The Dock's divider and recent-apps section could stay missing after the activity was recreated: the section now looks its views up from the current activity and re-attaches on every resume, so the icons and divider come back as soon as a recent app exists.
 
 ## [3.4.27] - 2026-12-19
 
