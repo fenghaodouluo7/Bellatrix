@@ -185,11 +185,14 @@ class UIContextMenu(context: Context) : PopupWindow(context) {
             var y = loc[1] - (density * 6f).toInt()
             if (y + sh > dm.heightPixels) y = (dm.heightPixels - sh).coerceAtLeast(0)
             if (y < 0) y = 0
-            win.showAtLocation(row, Gravity.TOP or Gravity.START, x, y)
+            // Anchor on the menu's own content view (activity token): a view inside the
+            // main popup has the popup's token, which some Android versions reject here.
+            win.showAtLocation(b, Gravity.TOP or Gravity.START, x, y)
             subWindow = win
             row.isActivated = true
             subRow = row
-        } catch (_: Throwable) {
+        } catch (t: Throwable) {
+            android.util.Log.d("midesk_menu", "submenu failed: " + t)
             subWindow = null
             subRow = null
         }
