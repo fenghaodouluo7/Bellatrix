@@ -8,6 +8,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -268,12 +269,12 @@ object MiDeskControlCenter {
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
                 gravity = Gravity.CENTER
                 background =
-                    GradientDrawable(
-                        GradientDrawable.Orientation.TOP_BOTTOM,
-                        intArrayOf(0xFF5CB0FF.toInt(), 0xFF0A6FE0.toInt()),
-                    ).apply {
+                    GradientDrawable().apply {
                         shape = GradientDrawable.OVAL
-                        setStroke(2, 0x80FFFFFF.toInt())
+                        colors = intArrayOf(0xFFA8D4FF.toInt(), 0xFF2F8EFF.toInt(), 0xFF0A5FCF.toInt())
+                        gradientType = GradientDrawable.RADIAL_GRADIENT
+                        gradientRadius = px(30).toFloat()
+                        setStroke(2, 0xB3FFFFFF.toInt())
                     }
                 layoutParams = LinearLayout.LayoutParams(px(36), px(36))
             }
@@ -617,8 +618,9 @@ object MiDeskControlCenter {
             SeekBar(activity).apply {
                 this.max = maxValue.coerceAtLeast(1)
                 this.progress = startValue.coerceIn(0, maxValue)
-                thumb.setTint(accent)
-                progressDrawable.setTint(accent)
+                progressTintList = ColorStateList.valueOf(accent)
+                progressBackgroundTintList = ColorStateList.valueOf(0x4DFFFFFF)
+                thumbTintList = ColorStateList.valueOf(0xFFFFFFFF.toInt())
                 setOnSeekBarChangeListener(
                     object : SeekBar.OnSeekBarChangeListener {
                         override fun onProgressChanged(sb: SeekBar?, value: Int, fromUser: Boolean) {
@@ -650,44 +652,64 @@ object MiDeskControlCenter {
     private val wrapWrap =
         LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
 
-    /** Liquid-glass surface: a translucent gradient fill, a white rim and a soft top sheen. */
+    /** Liquid-glass surface: a translucent gradient fill, a bright rim, top sheen and a soft bottom shade. */
     private fun rounded(color: Int, radius: Int): Drawable {
         val fill =
             GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(0xA6FFFFFF.toInt(), 0x4DFFFFFF.toInt()),
+                intArrayOf(0x8CFFFFFF.toInt(), 0x38FFFFFF.toInt()),
             ).apply {
                 cornerRadius = radius.toFloat()
-                setStroke(2, 0xC0FFFFFF.toInt())
+                setStroke(2, 0xD9FFFFFF.toInt())
             }
         val gloss =
             GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(0x40FFFFFF, 0x00FFFFFF),
+                intArrayOf(0x5CFFFFFF, 0x00FFFFFF),
             ).apply {
                 cornerRadius = radius.toFloat()
             }
-        return LayerDrawable(arrayOf(fill, gloss)).apply { setLayerInset(1, 2, 2, 2, 2) }
+        val shade =
+            GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0x00000000, 0x1A000000),
+            ).apply {
+                cornerRadius = radius.toFloat()
+            }
+        return LayerDrawable(arrayOf(fill, gloss, shade)).apply {
+            setLayerInset(1, 3, 3, 3, 3)
+            setLayerInset(2, 3, 3, 3, 3)
+        }
     }
 
-    /** The panel itself: a more transparent glass sheet with a bright rim. */
+    /** The panel itself: a clearer glass sheet with a bright rim, top sheen and a soft shadow underneath. */
     private fun panelBg(radius: Int): Drawable {
         val fill =
             GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(0x86F6F6FB.toInt(), 0x4ADCDCEC.toInt()),
+                intArrayOf(0x70FFFFFF.toInt(), 0x24FFFFFF.toInt()),
             ).apply {
                 cornerRadius = radius.toFloat()
-                setStroke(3, 0xB3FFFFFF.toInt())
+                setStroke(3, 0xCCFFFFFF.toInt())
             }
         val gloss =
             GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(0x59FFFFFF, 0x00FFFFFF),
+                intArrayOf(0x66FFFFFF, 0x00FFFFFF),
             ).apply {
                 cornerRadius = radius.toFloat()
             }
-        return LayerDrawable(arrayOf(fill, gloss)).apply { setLayerInset(1, 3, 3, 3, 3) }
+        val shade =
+            GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0x00000000, 0x24000000),
+            ).apply {
+                cornerRadius = radius.toFloat()
+            }
+        return LayerDrawable(arrayOf(fill, gloss, shade)).apply {
+            setLayerInset(1, 3, 3, 3, 3)
+            setLayerInset(2, 3, 3, 3, 3)
+        }
     }
 
     private fun brightnessOf(activity: AppCompatActivity): Int =

@@ -543,10 +543,22 @@ object MiDeskTopBar {
             activity.findViewById<View>(R.id.btnStartMenu)?.takeIf { it.visibility == View.VISIBLE }?.performClick()
         }
         clock.setOnClickListener { activity.findViewById<View>(R.id.btn_calendar)?.performClick() }
-        addWithMargin(bar, batteryPercent, 0)
-        addWithMargin(bar, speed, 8)
+        val batteryBox =
+            LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                addView(batteryIcon, LinearLayout.LayoutParams(px(25), px(12)))
+                addView(
+                    batteryPercent,
+                    LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = px(3) },
+                )
+            }
+        addWithMargin(bar, speed, 0)
         addWithMargin(bar, ime, 10)
-        bar.addView(batteryIcon, LinearLayout.LayoutParams(px(25), px(12)).apply { marginStart = px(10) })
+        bar.addView(
+            batteryBox,
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = px(8) },
+        )
         bar.addView(wifiIcon, LinearLayout.LayoutParams(px(20), px(15)).apply { marginStart = px(9) })
         bar.addView(search, LinearLayout.LayoutParams(px(15), px(15)).apply { marginStart = px(10) })
         bar.addView(controlCentre, LinearLayout.LayoutParams(px(20), px(13)).apply { marginStart = px(10) })
