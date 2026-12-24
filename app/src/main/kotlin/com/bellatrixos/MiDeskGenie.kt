@@ -7,12 +7,15 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
 import com.bellatrixos.taskbar.TaskBarDB
+import com.bellatrixos.widgets.FloatingLayout
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
@@ -75,10 +78,24 @@ object MiDeskGenie {
         val ih = target.height.toFloat().coerceAtLeast(1f)
         // The lamp curve needs the Dock icon below the window.
         if (iy + ih <= wy) return false
+        val outline = windowOutline(view)
         val bitmap =
             runCatching {
                 val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                 val canvas = Canvas(bmp)
+                // View.draw() ignores clipToOutline, so the snapshot would have square corners
+                // while the window on screen is round (visible during the Genie warp). Clip the
+                // snapshot to the same rounded window outline first.
+                if (outline != null) {
+                    val path = Path()
+                    path.addRoundRect(
+                        RectF(outline[0], outline[1], outline[2], outline[3]),
+                        outline[4],
+                        outline[4],
+                        Path.Direction.CW,
+                    )
+                    canvas.clipPath(path)
+                }
                 view.draw(canvas)
                 bmp
             }.getOrNull() ?: return false
@@ -127,6 +144,27 @@ object MiDeskGenie {
         )
         animator.start()
         return true
+    }
+
+    /** The round window rect inside [view] (left, top, right, bottom, radius) for the snapshot clip. */
+    private fun windowOutline(view: View): FloatArray? {
+        val floating = findFloating(view) ?: return null
+        val a = IntArray(2)
+        val b = IntArray(2)
+        floating.getLocationInWindow(a)
+        view.getLocationInWindow(b)
+        val l = (a[0] - b[0]).toFloat()
+        val t = (a[1] - b[1]).toFloat()
+        val radius = floating.resources.getDimension(R.dimen.app_window_radius)
+        return floatArrayOf(l, t, l + floating.width, t + floating.height, radius)
+    }
+
+    private fun findFloating(view: View): FloatingLayout? {
+        if (view is FloatingLayout) return view
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) findFloating(view.getChildAt(i))?.let { return it }
+        }
+        return null
     }
 
     /** The Dock icon view (image) for the taskbar key, or the last pinned icon as a fallback. */
