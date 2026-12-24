@@ -28,6 +28,8 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.SeekBar
@@ -186,7 +188,7 @@ object MiDeskControlCenter {
                 ssid ?: on
             }
         }
-        val wifiRow = togglePill(activity, px, "◉", activity.getString(R.string.midesk_cc_wifi), wifiSub()) {
+        val wifiRow = togglePill(activity, px, "", activity.getString(R.string.midesk_cc_wifi), wifiSub(), WifiFanDrawable()) {
             val enable = !wifiManager.isWifiEnabled
             shell(activity, "svc wifi ${if (enable) "enable" else "disable"}")
             handler.postDelayed({ (it.tag as? TextView)?.text = wifiSub() }, 900L)
@@ -253,6 +255,7 @@ object MiDeskControlCenter {
         glyph: String,
         title: String,
         subtitle: String,
+        iconDrawable: Drawable? = null,
         onClick: (View) -> Unit,
     ): LinearLayout {
         val row =
@@ -263,11 +266,7 @@ object MiDeskControlCenter {
                 setPadding(px(4), px(4), px(8), px(4))
             }
         val icon =
-            TextView(activity).apply {
-                text = glyph
-                setTextColor(0xFFFFFFFF.toInt())
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-                gravity = Gravity.CENTER
+            FrameLayout(activity).apply {
                 background =
                     GradientDrawable().apply {
                         shape = GradientDrawable.OVAL
@@ -278,6 +277,24 @@ object MiDeskControlCenter {
                     }
                 layoutParams = LinearLayout.LayoutParams(px(36), px(36))
             }
+        if (iconDrawable != null) {
+            icon.addView(
+                ImageView(activity).apply {
+                    setImageDrawable(iconDrawable)
+                    layoutParams = FrameLayout.LayoutParams(px(20), px(20), Gravity.CENTER)
+                },
+            )
+        } else {
+            icon.addView(
+                TextView(activity).apply {
+                    text = glyph
+                    setTextColor(0xFFFFFFFF.toInt())
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+                    gravity = Gravity.CENTER
+                },
+                FrameLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT),
+            )
+        }
         val text =
             LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
