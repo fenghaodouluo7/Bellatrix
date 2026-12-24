@@ -130,20 +130,49 @@ object MiDeskGenie {
         animator.addListener(
             object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
-                    val before = host.indexOfChild(cover)
-                    runCatching { host.removeView(cover) }
-                    android.util.Log.d(
-                        "midesk_genie",
-                        "anim end rising=$rising hideFirst=$hideFirst coverIdxBefore=$before after=${host.indexOfChild(cover)} children=${host.childCount}",
-                    )
-                    overlay = null
-                    runCatching { bitmap.recycle() }
-                    if (!hideFirst) after()
+                    if (hideFirst) {
+                        // Minimise: the window is already hidden under the overlay; drop the
+                        // snapshot and the desktop is there — nothing to show.
+                        dropCover(host, cover, bitmap)
+                        return
+                    }
+                    // Restore: show the real window while the overlay (at progress 1 it is the
+                    // full-size window snapshot, opaque) still covers the spot, then drop the
+                    // cover on the next frame. Removing it before the window is actually shown
+                    // left a short desktop gap, which read as a "refresh" flash.
+                    after()
+                    var tries = 0
+                    val check =
+                        object : Runnable {
+                            override fun run() {
+                                tries++
+                                if (!fragment.isVisible && tries < 40) {
+                                    cover.postDelayed(this, 8)
+                                } else {
+                                    cover.postOnAnimation {
+                                        dropCover(host, cover, bitmap)
+                                        android.util.Log.d("midesk_genie", "restore cover dropped after $tries checks")
+                                    }
+                                }
+                            }
+                        }
+                    cover.postDelayed(check, 8)
                 }
             },
         )
         animator.start()
         return true
+    }
+
+    private fun dropCover(host: ViewGroup, cover: View, bitmap: Bitmap) {
+        val before = host.indexOfChild(cover)
+        runCatching { host.removeView(cover) }
+        android.util.Log.d(
+            "midesk_genie",
+            "cover dropped idxBefore=$before after=${host.indexOfChild(cover)} children=${host.childCount}",
+        )
+        overlay = null
+        runCatching { bitmap.recycle() }
     }
 
     /** The round window rect inside [view] (left, top, right, bottom, radius) for the snapshot clip. */
@@ -242,7 +271,12 @@ object MiDeskGenie {
                     verts[idx++] = pt[1]
                 }
             }
-            paint.alpha = ((1f - ((progress - 0.86f) / 0.14f).coerceIn(0f, 1f)) * 255f).toInt()
+            // Minimise fades the snapshot out as it collapses into the Dock icon; restore keeps
+            // it fully opaque at the end (it is then the full-size window image that hands over
+            // to the real window under it — no fade-out, no desktop gap).
+            paint.alpha =
+                if (rising) 255
+                else ((1f - ((progress - 0.86f) / 0.14f).coerceIn(0f, 1f)) * 255f).toInt()
             canvas.drawBitmapMesh(bitmap, TILES, TILES, verts, 0, null, 0, paint)
         }
     }
