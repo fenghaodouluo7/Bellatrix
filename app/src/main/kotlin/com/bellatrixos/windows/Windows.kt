@@ -36,6 +36,9 @@ object Windows {
     /** Set while the Genie animation re-enters f() to run the real hide/show. */
     @Volatile private var genieSkip = false
 
+    /** True while the hide/show that follows a Genie animation runs: skip the stock window animation. */
+    @JvmField @Volatile var genieNoAnim = false
+
     @JvmStatic
     fun a(uIFragment: UIFragment?, taskBarAdapter: TaskBarAdapter?) {
         val manager = f4881d ?: return
@@ -195,7 +198,7 @@ object Windows {
     @JvmStatic
     fun e(fragmentManager: FragmentManager, uIFragment: UIFragment) {
         val tx = fragmentManager.beginTransaction()
-        tx.setCustomAnimations(g, 0, 0, 0)
+        if (genieNoAnim) tx.setCustomAnimations(0, 0, 0, 0) else tx.setCustomAnimations(g, 0, 0, 0)
         tx.show(uIFragment)
         i(fragmentManager, tx)
     }
@@ -216,9 +219,11 @@ object Windows {
                 if (activity != null) {
                     val rerun = {
                         genieSkip = true
+                        genieNoAnim = true
                         try {
                             f(uIFragment, taskBarAdapter)
                         } finally {
+                            genieNoAnim = false
                             genieSkip = false
                         }
                     }
@@ -244,7 +249,7 @@ object Windows {
             val manager = f4881d ?: return
             if (!manager.isStateSaved) {
                 val tx = manager.beginTransaction()
-                tx.setCustomAnimations(0, f4884h, 0, 0)
+                if (genieNoAnim) tx.setCustomAnimations(0, 0, 0, 0) else tx.setCustomAnimations(0, f4884h, 0, 0)
                 tx.hide(fragment)
                 i(manager, tx)
             }

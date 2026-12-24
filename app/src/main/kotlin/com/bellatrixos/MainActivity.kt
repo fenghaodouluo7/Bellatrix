@@ -1701,9 +1701,11 @@ class MainActivity : AppCompatActivity(), MainActivityIn, OnVolumeChangeListener
             val started =
                 com.bellatrixos.MiDeskGenie.restore(uIFragment, genieKey, this) {
                     genieRestoring = true
+                    Windows.genieNoAnim = true
                     try {
                         p(fragment)
                     } finally {
+                        Windows.genieNoAnim = false
                         genieRestoring = false
                     }
                 }

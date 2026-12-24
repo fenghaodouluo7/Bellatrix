@@ -21,14 +21,14 @@ class WifiFanDrawable(private val color: Int = 0xFFFFFFFF.toInt()) : Drawable() 
         paint.strokeCap = Paint.Cap.ROUND
         val cx = b.left + w / 2f
         val cy = b.top + h * 0.98f
-        // Keep the widest arc inside the bounds: radius ≤ min(w/2, h·0.86).
+        // Two arcs and a dot; keep the widest arc inside the bounds (radius ≤ min(w/2, h·0.86)).
         val rMax = minOf(w * 0.5f, h * 0.86f) * 0.94f
-        for (i in 0..2) {
-            val r = rMax * (1f - i * 0.30f)
+        for (i in 0..1) {
+            val r = rMax * (1f - i * 0.40f)
             canvas.drawArc(cx - r, cy - r, cx + r, cy + r, 225f, 90f, false, paint)
         }
         paint.style = Paint.Style.FILL
-        canvas.drawCircle(cx, cy - h * 0.10f, h * 0.085f, paint)
+        canvas.drawCircle(cx, cy - h * 0.10f, h * 0.10f, paint)
     }
 
     override fun setAlpha(alpha: Int) {
