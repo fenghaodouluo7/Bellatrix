@@ -210,7 +210,11 @@ object Windows {
         if (!fragment.isAdded || fragment.isRemoving) return
         val genieKey = taskTag(fragment) ?: ""
         val targetIndex = TaskBarDB.a(genieKey)
-        android.util.Log.d("midesk_genie", "f key=$genieKey target=$targetIndex b=$b visible=${fragment.isVisible} skip=$genieSkip noAnim=$genieNoAnim")
+        android.util.Log.d(
+            "midesk_genie",
+            "f key=$genieKey target=$targetIndex b=$b visible=${fragment.isVisible} skip=$genieSkip noAnim=$genieNoAnim from=" +
+                Throwable().stackTrace.drop(1).take(6).joinToString(" < ") { it.className.substringAfterLast('.') + "." + it.methodName + ":" + it.lineNumber },
+        )
         // MiDesk Genie: a minimising or restoring window warps toward/away from its Dock icon.
         if (!genieSkip && genieKey.isNotEmpty()) {
             val minimizing = fragment.isVisible && b == targetIndex
