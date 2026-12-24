@@ -95,7 +95,16 @@ object MiDeskGenie {
         android.util.Log.d("midesk_genie", "start rising=$rising hideFirst=$hideFirst w=$w h=$h wx=$wx wy=$wy ix=$ix iy=$iy iw=$iw")
         // Minimise: hide the real window now (with the stock transition suppressed by the
         // caller) while the snapshot overlay plays the Genie. Restore: show it at the end.
-        if (hideFirst) after()
+        if (hideFirst) {
+            after()
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                val v = fragment.view
+                android.util.Log.d(
+                    "midesk_genie",
+                    "state hidden=${fragment.isHidden} visible=${fragment.isVisible} vvis=${v?.visibility} vShown=${v?.isShown} pvis=${(v?.parent as? View)?.visibility} pShown=${(v?.parent as? View)?.isShown}",
+                )
+            }, 900)
+        }
         val animator = ValueAnimator.ofFloat(0f, 1f).setDuration(DURATION_MS)
         animator.addUpdateListener {
             cover.progress = it.animatedValue as Float
