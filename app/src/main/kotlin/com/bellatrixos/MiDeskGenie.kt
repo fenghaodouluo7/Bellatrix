@@ -113,10 +113,14 @@ object MiDeskGenie {
         animator.addListener(
             object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
+                    val before = host.indexOfChild(cover)
                     runCatching { host.removeView(cover) }
+                    android.util.Log.d(
+                        "midesk_genie",
+                        "anim end rising=$rising hideFirst=$hideFirst coverIdxBefore=$before after=${host.indexOfChild(cover)} children=${host.childCount}",
+                    )
                     overlay = null
                     runCatching { bitmap.recycle() }
-                    android.util.Log.d("midesk_genie", "anim end rising=$rising hideFirst=$hideFirst")
                     if (!hideFirst) after()
                 }
             },
