@@ -51,4 +51,30 @@
     <string name="midesk_weather_lo">Min</string>
 
     <string name="midesk_dock_edit">Edit Dock…</string>
+
+    <!-- Desktop right-click menu (macOS Finder style) -->
+    <string name="midesk_menu_new_folder">Folder Baru</string>
+    <string name="midesk_menu_get_info">Dapatkan Info</string>
+    <string name="midesk_menu_change_wallpaper">Ubah Wallpaper…</string>
+    <string name="midesk_menu_edit_widgets">Edit Widget…</string>
+    <string name="midesk_menu_use_stacks">Gunakan Tumpukan</string>
+    <string name="midesk_menu_sort_by">Urutkan Menurut</string>
+    <string name="midesk_menu_clean_up">Rapikan</string>
+    <string name="midesk_menu_clean_up_by">Rapikan Menurut</string>
+    <string name="midesk_menu_show_view_options">Tampilkan Opsi Tampilan</string>
+    <string name="midesk_menu_import_device">Impor dari iPhone atau iPad</string>
+    <string name="midesk_menu_import_none">Tidak ada iPhone atau iPad yang terhubung</string>
+    <string name="midesk_menu_sort_none">Tidak Ada</string>
+    <string name="midesk_menu_snap_to_grid">Rapat ke Kisi</string>
+    <string name="midesk_menu_sort_name">Nama</string>
+    <string name="midesk_menu_sort_kind">Jenis</string>
+    <string name="midesk_menu_sort_last_opened">Terakhir Dibuka</string>
+    <string name="midesk_menu_sort_date_added">Tanggal Ditambahkan</string>
+    <string name="midesk_menu_sort_date_modified">Tanggal Diubah</string>
+    <string name="midesk_menu_sort_date_created">Tanggal Dibuat</string>
+    <string name="midesk_menu_sort_size">Ukuran</string>
+    <string name="midesk_menu_sort_tags">Tag</string>
+    <string name="midesk_info_title">Info Desktop</string>
+    <string name="midesk_info_body">%1$d ikon\nTata letak: %2$s\nUkuran ikon: %3$s\nMiDesk %4$s</string>
+    <string name="midesk_info_ok">OK</string>
 </resources>

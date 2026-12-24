@@ -51,4 +51,30 @@
     <string name="midesk_weather_lo">Mín</string>
 
     <string name="midesk_dock_edit">Editar Dock…</string>
+
+    <!-- Desktop right-click menu (macOS Finder style) -->
+    <string name="midesk_menu_new_folder">Nueva carpeta</string>
+    <string name="midesk_menu_get_info">Obtener información</string>
+    <string name="midesk_menu_change_wallpaper">Cambiar fondo de pantalla…</string>
+    <string name="midesk_menu_edit_widgets">Editar widgets…</string>
+    <string name="midesk_menu_use_stacks">Usar pilas</string>
+    <string name="midesk_menu_sort_by">Ordenar por</string>
+    <string name="midesk_menu_clean_up">Limpiar</string>
+    <string name="midesk_menu_clean_up_by">Limpiar por</string>
+    <string name="midesk_menu_show_view_options">Mostrar opciones de visualización</string>
+    <string name="midesk_menu_import_device">Importar desde iPhone o iPad</string>
+    <string name="midesk_menu_import_none">No hay ningún iPhone o iPad conectado</string>
+    <string name="midesk_menu_sort_none">Ninguno</string>
+    <string name="midesk_menu_snap_to_grid">Ajustar a la cuadrícula</string>
+    <string name="midesk_menu_sort_name">Nombre</string>
+    <string name="midesk_menu_sort_kind">Tipo</string>
+    <string name="midesk_menu_sort_last_opened">Última apertura</string>
+    <string name="midesk_menu_sort_date_added">Fecha de adición</string>
+    <string name="midesk_menu_sort_date_modified">Fecha de modificación</string>
+    <string name="midesk_menu_sort_date_created">Fecha de creación</string>
+    <string name="midesk_menu_sort_size">Tamaño</string>
+    <string name="midesk_menu_sort_tags">Etiquetas</string>
+    <string name="midesk_info_title">Información del escritorio</string>
+    <string name="midesk_info_body">%1$d iconos\nDisposición: %2$s\nTamaño de icono: %3$s\nMiDesk %4$s</string>
+    <string name="midesk_info_ok">Aceptar</string>
 </resources>

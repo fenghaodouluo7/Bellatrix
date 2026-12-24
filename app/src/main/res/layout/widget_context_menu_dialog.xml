@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
   xmlns:android="http://schemas.android.com/apk/res/android">
-    <androidx.recyclerview.widget.RecyclerView android:id="@id/recycler_view" android:padding="5.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:overScrollMode="never" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@id/recycler_view" android:padding="6.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="236.0dp" android:clipToPadding="false" android:overScrollMode="never" />
 </FrameLayout>

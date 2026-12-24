@@ -51,4 +51,30 @@
     <string name="midesk_weather_lo">Min</string>
 
     <string name="midesk_dock_edit">Dock bearbeiten…</string>
+
+    <!-- Desktop right-click menu (macOS Finder style) -->
+    <string name="midesk_menu_new_folder">Neuer Ordner</string>
+    <string name="midesk_menu_get_info">Informationen</string>
+    <string name="midesk_menu_change_wallpaper">Hintergrundbild ändern…</string>
+    <string name="midesk_menu_edit_widgets">Widgets bearbeiten…</string>
+    <string name="midesk_menu_use_stacks">Stapel verwenden</string>
+    <string name="midesk_menu_sort_by">Sortieren nach</string>
+    <string name="midesk_menu_clean_up">Aufräumen</string>
+    <string name="midesk_menu_clean_up_by">Aufräumen nach</string>
+    <string name="midesk_menu_show_view_options">Darstellungsoptionen</string>
+    <string name="midesk_menu_import_device">Von iPhone oder iPad importieren</string>
+    <string name="midesk_menu_import_none">Kein iPhone oder iPad verbunden</string>
+    <string name="midesk_menu_sort_none">Ohne</string>
+    <string name="midesk_menu_snap_to_grid">Am Raster ausrichten</string>
+    <string name="midesk_menu_sort_name">Name</string>
+    <string name="midesk_menu_sort_kind">Art</string>
+    <string name="midesk_menu_sort_last_opened">Zuletzt geöffnet</string>
+    <string name="midesk_menu_sort_date_added">Hinzugefügt</string>
+    <string name="midesk_menu_sort_date_modified">Geändert</string>
+    <string name="midesk_menu_sort_date_created">Erstellt</string>
+    <string name="midesk_menu_sort_size">Größe</string>
+    <string name="midesk_menu_sort_tags">Tags</string>
+    <string name="midesk_info_title">Info zum Schreibtisch</string>
+    <string name="midesk_info_body">%1$d Symbole\nAnordnung: %2$s\nSymbolgröße: %3$s\nMiDesk %4$s</string>
+    <string name="midesk_info_ok">OK</string>
 </resources>

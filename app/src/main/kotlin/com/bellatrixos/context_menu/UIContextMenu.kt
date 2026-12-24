@@ -1,7 +1,9 @@
 package com.bellatrixos.context_menu
 
 import android.content.Context
+import android.graphics.PorterDuff
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -15,7 +17,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bellatrixos.R
 import com.bellatrixos.windows.drivers.Display
 
-/** Popup menu konteks yang dipakai hampir semua modul. */
+/** Popup menu konteks dengan gaya macOS: panel kaca, baris biru saat dipilih, dan submenu samping. */
 class UIContextMenu(context: Context) : PopupWindow(context) {
     fun interface OnMenuItemClickListener {
         fun f(view: View, i2: Int)
@@ -29,10 +31,13 @@ class UIContextMenu(context: Context) : PopupWindow(context) {
 
     private class DividerViewHolder(view: View) : RecyclerView.ViewHolder(view)
 
-    private inner class MenuAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-        override fun getItemCount(): Int = f4745d.size
+    private inner class MenuAdapter(
+        private val items: MutableList<UIMenuItem>,
+        private val sub: Boolean,
+    ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+        override fun getItemCount(): Int = items.size
 
-        override fun getItemViewType(position: Int): Int = f4745d[position].f4747a
+        override fun getItemViewType(position: Int): Int = items[position].f4747a
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
             val inflater = LayoutInflater.from(f4744a)
@@ -44,26 +49,41 @@ class UIContextMenu(context: Context) : PopupWindow(context) {
         }
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            val item = f4745d[position]
+            val item = items[position]
             if (holder !is ItemViewHolder) return
             holder.v.text = item.c
+            holder.v.setTypeface(null, if (item.f4750f) Typeface.BOLD else Typeface.NORMAL)
             if (item.f4749e == 0) {
                 holder.u.visibility = View.GONE
             } else {
                 holder.u.visibility = View.VISIBLE
                 holder.u.setImageResource(item.f4749e)
+                holder.u.imageTintList =
+                    if (item.tinted) ContextCompat.getColorStateList(holder.itemView.context, R.color.midesk_menu_icon)
+                    else null
+                holder.u.imageTintMode = PorterDuff.Mode.SRC_IN
             }
-            holder.v.setTypeface(null, if (item.f4750f) Typeface.BOLD else Typeface.NORMAL)
-            val chevron = if (item.g || item.f4752i) {
-                ContextCompat.getDrawable(holder.itemView.context, R.drawable.menu_ic_chevron_right_14)
-            } else {
-                null
-            }
+            val chevron: Drawable? =
+                if (item.g || item.f4752i || item.submenu != null) {
+                    ContextCompat.getDrawable(holder.itemView.context, R.drawable.menu_ic_chevron_right_14)
+                } else {
+                    null
+                }
             holder.w.setCompoundDrawablesWithIntrinsicBounds(null, null, chevron, null)
+            holder.w.compoundDrawableTintList =
+                ContextCompat.getColorStateList(holder.itemView.context, R.color.midesk_menu_text)
             holder.w.text = item.f4748d ?: ""
-            holder.itemView.setOnClickListener(d(this@UIContextMenu, 0, item))
             holder.itemView.isEnabled = item.f4751h
             holder.v.isEnabled = item.f4751h
+            holder.w.isEnabled = item.f4751h
+            holder.u.isEnabled = item.f4751h
+            holder.itemView.setOnClickListener { view ->
+                if (sub) {
+                    onSubItemClick(item, view)
+                } else {
+                    onMainItemClick(item, view)
+                }
+            }
         }
     }
 
@@ -77,10 +97,14 @@ class UIContextMenu(context: Context) : PopupWindow(context) {
     @JvmField val f4745d: ArrayList<UIMenuItem> = ArrayList()
     @JvmField val f4746e: RecyclerView.Adapter<*>
 
+    /** The submenu panel opened from one of this menu's rows, if any. */
+    private var subWindow: PopupWindow? = null
+    private var subRow: View? = null
+
     init {
         val view = LayoutInflater.from(context).inflate(R.layout.widget_context_menu_dialog, null)
         b = view
-        val adapter = MenuAdapter()
+        val adapter = MenuAdapter(f4745d, false)
         f4746e = adapter
         view.findViewById<RecyclerView>(R.id.recycler_view).apply {
             layoutManager = LinearLayoutManager(f4744a, 1, false)
@@ -88,9 +112,10 @@ class UIContextMenu(context: Context) : PopupWindow(context) {
         }
         contentView = view
         windowLayoutType = 1002
-        elevation = 2.0f
+        elevation = 12.0f
         isFocusable = true
-        setBackgroundDrawable(ContextCompat.getDrawable(context, R.drawable.widget_popup_bg))
+        isOutsideTouchable = true
+        setBackgroundDrawable(ContextCompat.getDrawable(context, R.drawable.midesk_menu_panel))
     }
 
     fun a(i2: Int) {
@@ -114,7 +139,72 @@ class UIContextMenu(context: Context) : PopupWindow(context) {
         c = listener as? OnMenuItemClickListener
     }
 
+    private fun onMainItemClick(item: UIMenuItem, row: View) {
+        val sub = item.submenu
+        if (sub != null && sub.isNotEmpty()) {
+            showSubmenu(row, sub)
+            return
+        }
+        c?.f(row, item.b)
+        if (!item.g) dismiss()
+    }
+
+    private fun onSubItemClick(item: UIMenuItem, row: View) {
+        c?.f(row, item.b)
+        dismiss()
+    }
+
+    /** Opens [subItems] beside the main panel, aligned with the row that opened it. */
+    private fun showSubmenu(row: View, subItems: ArrayList<UIMenuItem>) {
+        dismissSubmenu()
+        val ctx = f4744a
+        val view = LayoutInflater.from(ctx).inflate(R.layout.widget_context_menu_dialog, null)
+        val rv = view.findViewById<RecyclerView>(R.id.recycler_view)
+        rv.layoutManager = LinearLayoutManager(ctx, 1, false)
+        rv.adapter = MenuAdapter(subItems, true)
+        val win = PopupWindow(view, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, false)
+        win.isOutsideTouchable = false
+        win.isFocusable = false
+        win.elevation = 14.0f
+        win.setBackgroundDrawable(ContextCompat.getDrawable(ctx, R.drawable.midesk_menu_panel))
+        try {
+            val spec = View.MeasureSpec.makeMeasureSpec(0, 0)
+            view.measure(spec, spec)
+            val sw = view.measuredWidth
+            val sh = view.measuredHeight
+            val density = ctx.resources.displayMetrics.density
+            val loc = IntArray(2)
+            row.getLocationOnScreen(loc)
+            val mloc = IntArray(2)
+            b.getLocationOnScreen(mloc)
+            val gap = (density * 2f).toInt()
+            val dm = ctx.resources.displayMetrics
+            var x = mloc[0] - sw - gap
+            if (x < 0) x = mloc[0] + b.width + gap
+            if (x + sw > dm.widthPixels) x = (dm.widthPixels - sw).coerceAtLeast(0)
+            var y = loc[1] - (density * 6f).toInt()
+            if (y + sh > dm.heightPixels) y = (dm.heightPixels - sh).coerceAtLeast(0)
+            if (y < 0) y = 0
+            win.showAtLocation(row, Gravity.TOP or Gravity.START, x, y)
+            subWindow = win
+            row.isActivated = true
+            subRow = row
+        } catch (_: Throwable) {
+            subWindow = null
+            subRow = null
+        }
+    }
+
+    private fun dismissSubmenu() {
+        val win = subWindow
+        subWindow = null
+        subRow?.isActivated = false
+        subRow = null
+        if (win != null) runCatching { win.dismiss() }
+    }
+
     override fun dismiss() {
+        dismissSubmenu()
         super.dismiss()
         if (f4743f === this) f4743f = null
     }

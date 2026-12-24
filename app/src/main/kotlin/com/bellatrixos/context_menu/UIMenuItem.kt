@@ -12,4 +12,10 @@ class UIMenuItem(
     @JvmField var g: Boolean = false
     @JvmField var f4751h: Boolean = true
     @JvmField var f4752i: Boolean = false
+
+    /** A real submenu panel shown beside the menu when this item is clicked. */
+    @JvmField var submenu: ArrayList<UIMenuItem>? = null
+
+    /** Tint the icon to the menu text colour (so it turns white on the blue highlight). */
+    @JvmField var tinted: Boolean = false
 }

@@ -51,4 +51,30 @@
     <string name="midesk_weather_lo">最低</string>
 
     <string name="midesk_dock_edit">编辑 Dock…</string>
+
+    <!-- Desktop right-click menu (macOS Finder style) -->
+    <string name="midesk_menu_new_folder">新建文件夹</string>
+    <string name="midesk_menu_get_info">显示简介</string>
+    <string name="midesk_menu_change_wallpaper">更改墙纸…</string>
+    <string name="midesk_menu_edit_widgets">编辑小组件…</string>
+    <string name="midesk_menu_use_stacks">使用叠放</string>
+    <string name="midesk_menu_sort_by">排序方式</string>
+    <string name="midesk_menu_clean_up">整理</string>
+    <string name="midesk_menu_clean_up_by">整理方式</string>
+    <string name="midesk_menu_show_view_options">查看显示选项</string>
+    <string name="midesk_menu_import_device">从 iPhone 或 iPad 导入</string>
+    <string name="midesk_menu_import_none">未连接 iPhone 或 iPad</string>
+    <string name="midesk_menu_sort_none">无</string>
+    <string name="midesk_menu_snap_to_grid">吸附到网格</string>
+    <string name="midesk_menu_sort_name">名称</string>
+    <string name="midesk_menu_sort_kind">种类</string>
+    <string name="midesk_menu_sort_last_opened">上次打开日期</string>
+    <string name="midesk_menu_sort_date_added">添加日期</string>
+    <string name="midesk_menu_sort_date_modified">修改日期</string>
+    <string name="midesk_menu_sort_date_created">创建日期</string>
+    <string name="midesk_menu_sort_size">大小</string>
+    <string name="midesk_menu_sort_tags">标签</string>
+    <string name="midesk_info_title">桌面简介</string>
+    <string name="midesk_info_body">%1$d 个图标\n排列：%2$s\n图标大小：%3$s\nMiDesk %4$s</string>
+    <string name="midesk_info_ok">好</string>
 </resources>
