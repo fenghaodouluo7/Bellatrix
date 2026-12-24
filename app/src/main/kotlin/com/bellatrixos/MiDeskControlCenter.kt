@@ -524,10 +524,11 @@ object MiDeskControlCenter {
         cell.addView(
             TextView(activity).apply {
                 text = label
-                setTextColor(muted)
+                setTextColor(0xE61D1D1F.toInt())
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
                 gravity = Gravity.CENTER
                 includeFontPadding = false
+                setShadowLayer(3f, 0f, 0f, 0xCCFFFFFF.toInt())
                 setPadding(0, px(3), 0, 0)
             },
             wrapWrap,
