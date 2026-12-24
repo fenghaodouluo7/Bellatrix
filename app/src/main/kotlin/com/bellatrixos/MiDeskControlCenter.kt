@@ -9,7 +9,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.session.MediaController
@@ -66,12 +68,7 @@ object MiDeskControlCenter {
             LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(px(10), px(10), px(10), px(10))
-                background =
-                    GradientDrawable().apply {
-                        setColor(0xB3F2F2F7.toInt())
-                        cornerRadius = px(26).toFloat()
-                        setStroke(px(1), 0x80FFFFFF.toInt())
-                    }
+                background = panelBg(px(26))
             }
 
         val cleanups = ArrayList<() -> Unit>()
@@ -270,10 +267,14 @@ object MiDeskControlCenter {
                 setTextColor(0xFFFFFFFF.toInt())
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
                 gravity = Gravity.CENTER
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL
-                    setColor(accent)
-                }
+                background =
+                    GradientDrawable(
+                        GradientDrawable.Orientation.TOP_BOTTOM,
+                        intArrayOf(0xFF5CB0FF.toInt(), 0xFF0A6FE0.toInt()),
+                    ).apply {
+                        shape = GradientDrawable.OVAL
+                        setStroke(2, 0x80FFFFFF.toInt())
+                    }
                 layoutParams = LinearLayout.LayoutParams(px(36), px(36))
             }
         val text =
@@ -326,9 +327,12 @@ object MiDeskControlCenter {
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
                 gravity = Gravity.CENTER
                 background =
-                    GradientDrawable().apply {
-                        setColor(0x3D0A84FF.toInt())
+                    GradientDrawable(
+                        GradientDrawable.Orientation.TOP_BOTTOM,
+                        intArrayOf(0x662F9BFF.toInt(), 0x2E0A6FE0.toInt()),
+                    ).apply {
                         cornerRadius = px(10).toFloat()
+                        setStroke(px(1), 0x99FFFFFF.toInt())
                     }
             }
         card.addView(album, LinearLayout.LayoutParams(px(40), px(40)))
@@ -646,12 +650,45 @@ object MiDeskControlCenter {
     private val wrapWrap =
         LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
 
-    private fun rounded(color: Int, radius: Int): GradientDrawable =
-        GradientDrawable().apply {
-            setColor(color)
-            cornerRadius = radius.toFloat()
-            setStroke(1, 0x66FFFFFF)
-        }
+    /** Liquid-glass surface: a translucent gradient fill, a white rim and a soft top sheen. */
+    private fun rounded(color: Int, radius: Int): Drawable {
+        val fill =
+            GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0xA6FFFFFF.toInt(), 0x4DFFFFFF.toInt()),
+            ).apply {
+                cornerRadius = radius.toFloat()
+                setStroke(2, 0xC0FFFFFF.toInt())
+            }
+        val gloss =
+            GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0x40FFFFFF, 0x00FFFFFF),
+            ).apply {
+                cornerRadius = radius.toFloat()
+            }
+        return LayerDrawable(arrayOf(fill, gloss)).apply { setLayerInset(1, 2, 2, 2, 2) }
+    }
+
+    /** The panel itself: a more transparent glass sheet with a bright rim. */
+    private fun panelBg(radius: Int): Drawable {
+        val fill =
+            GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0x86F6F6FB.toInt(), 0x4ADCDCEC.toInt()),
+            ).apply {
+                cornerRadius = radius.toFloat()
+                setStroke(3, 0xB3FFFFFF.toInt())
+            }
+        val gloss =
+            GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0x59FFFFFF, 0x00FFFFFF),
+            ).apply {
+                cornerRadius = radius.toFloat()
+            }
+        return LayerDrawable(arrayOf(fill, gloss)).apply { setLayerInset(1, 3, 3, 3, 3) }
+    }
 
     private fun brightnessOf(activity: AppCompatActivity): Int =
         runCatching { Settings.System.getInt(activity.contentResolver, Settings.System.SCREEN_BRIGHTNESS) }
