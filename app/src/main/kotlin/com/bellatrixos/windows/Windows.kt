@@ -218,7 +218,8 @@ object Windows {
         // MiDesk Genie: a minimising or restoring window warps toward/away from its Dock icon.
         if (!genieSkip && genieKey.isNotEmpty()) {
             val minimizing = fragment.isVisible && b == targetIndex
-            val restoring = !fragment.isVisible && b == targetIndex
+            // f() shows a hidden window whatever b is (both branches call e(show)); take over all of them.
+            val restoring = !fragment.isVisible
             if (minimizing || restoring) {
                 val activity = fragment.activity as? MainActivity
                 if (activity != null) {
