@@ -198,7 +198,7 @@ object Windows {
     @JvmStatic
     fun e(fragmentManager: FragmentManager, uIFragment: UIFragment) {
         val tx = fragmentManager.beginTransaction()
-        if (genieNoAnim) tx.setCustomAnimations(0, 0, 0, 0) else tx.setCustomAnimations(g, 0, 0, 0)
+        if (!genieNoAnim) tx.setCustomAnimations(g, 0, 0, 0)
         tx.show(uIFragment)
         i(fragmentManager, tx)
     }
@@ -249,7 +249,7 @@ object Windows {
             val manager = f4881d ?: return
             if (!manager.isStateSaved) {
                 val tx = manager.beginTransaction()
-                if (genieNoAnim) tx.setCustomAnimations(0, 0, 0, 0) else tx.setCustomAnimations(0, f4884h, 0, 0)
+                if (!genieNoAnim) tx.setCustomAnimations(0, f4884h, 0, 0)
                 tx.hide(fragment)
                 i(manager, tx)
             }

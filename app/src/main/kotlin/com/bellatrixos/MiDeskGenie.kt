@@ -31,18 +31,25 @@ object MiDeskGenie {
 
     private var overlay: GenieOverlay? = null
 
-    fun minimize(fragment: Fragment, key: String?, activity: MainActivity, onDone: () -> Unit): Boolean =
-        animate(fragment, key, activity, rising = false, onDone = onDone)
+    fun minimize(fragment: Fragment, key: String?, activity: MainActivity, hide: () -> Unit): Boolean =
+        animate(fragment, key, activity, rising = false, hideFirst = true, after = hide)
 
-    fun restore(fragment: Fragment, key: String?, activity: MainActivity, onDone: () -> Unit): Boolean =
-        animate(fragment, key, activity, rising = true, onDone = onDone)
+    fun restore(fragment: Fragment, key: String?, activity: MainActivity, show: () -> Unit): Boolean =
+        animate(fragment, key, activity, rising = true, hideFirst = false, after = show)
 
+    /**
+     * Captures the window and animates it toward/from the Dock. On minimise the window is
+     * actually hidden first ([hideFirst]) so the animation plays over the already-hidden
+     * window; on restore the window is shown after the animation. Either way there is no
+     * second window transition.
+     */
     private fun animate(
         fragment: Fragment,
         key: String?,
         activity: MainActivity,
         rising: Boolean,
-        onDone: () -> Unit,
+        hideFirst: Boolean,
+        after: () -> Unit,
     ): Boolean {
         if (overlay != null) return false
         val view = fragment.view ?: return false
@@ -79,6 +86,9 @@ object MiDeskGenie {
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
         )
         overlay = cover
+        // Minimise: hide the real window now (with the stock transition suppressed by the
+        // caller) while the snapshot overlay plays the Genie. Restore: show it at the end.
+        if (hideFirst) after()
         val animator = ValueAnimator.ofFloat(0f, 1f).setDuration(DURATION_MS)
         animator.addUpdateListener {
             cover.progress = it.animatedValue as Float
@@ -90,7 +100,7 @@ object MiDeskGenie {
                     runCatching { host.removeView(cover) }
                     overlay = null
                     runCatching { bitmap.recycle() }
-                    onDone()
+                    if (!hideFirst) after()
                 }
             },
         )
