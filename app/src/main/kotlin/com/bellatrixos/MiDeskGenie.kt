@@ -51,11 +51,17 @@ object MiDeskGenie {
         hideFirst: Boolean,
         after: () -> Unit,
     ): Boolean {
-        if (overlay != null) return false
+        if (overlay != null) {
+            android.util.Log.d("midesk_genie", "skip: overlay busy")
+            return false
+        }
         val view = fragment.view ?: return false
         val w = view.width
         val h = view.height
-        if (w <= 0 || h <= 0) return false
+        if (w <= 0 || h <= 0) {
+            android.util.Log.d("midesk_genie", "skip: size ${w}x$h")
+            return false
+        }
         val loc = IntArray(2)
         view.getLocationOnScreen(loc)
         val wx = loc[0].toFloat()
@@ -86,6 +92,7 @@ object MiDeskGenie {
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
         )
         overlay = cover
+        android.util.Log.d("midesk_genie", "start rising=$rising hideFirst=$hideFirst w=$w h=$h wx=$wx wy=$wy ix=$ix iy=$iy iw=$iw")
         // Minimise: hide the real window now (with the stock transition suppressed by the
         // caller) while the snapshot overlay plays the Genie. Restore: show it at the end.
         if (hideFirst) after()
@@ -100,6 +107,7 @@ object MiDeskGenie {
                     runCatching { host.removeView(cover) }
                     overlay = null
                     runCatching { bitmap.recycle() }
+                    android.util.Log.d("midesk_genie", "anim end rising=$rising hideFirst=$hideFirst")
                     if (!hideFirst) after()
                 }
             },
