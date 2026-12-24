@@ -6,6 +6,8 @@ import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentTransaction
+import com.bellatrixos.MiDeskGenie
+import com.bellatrixos.MainActivity
 import com.bellatrixos.R
 import com.bellatrixos.UIFragment
 import com.bellatrixos.app_explorer.UIExplorer
@@ -30,6 +32,9 @@ object Windows {
     @JvmField var f4883f: UIExplorer? = null
     @JvmField var g: Int = R.anim.app_anim_open
     @JvmField var f4884h: Int = R.anim.app_anim_close
+
+    /** Set while the Genie animation re-enters f() to run the real hide/show. */
+    @Volatile private var genieSkip = false
 
     @JvmStatic
     fun a(uIFragment: UIFragment?, taskBarAdapter: TaskBarAdapter?) {
@@ -200,7 +205,30 @@ object Windows {
         val fragment = uIFragment ?: return
         val adapter = taskBarAdapter ?: return
         if (!fragment.isAdded || fragment.isRemoving) return
-        val targetIndex = TaskBarDB.a(taskTag(fragment) ?: "")
+        val genieKey = taskTag(fragment) ?: ""
+        val targetIndex = TaskBarDB.a(genieKey)
+        // MiDesk Genie: a minimising or restoring window warps toward/away from its Dock icon.
+        if (!genieSkip && genieKey.isNotEmpty()) {
+            val minimizing = fragment.isVisible && b == targetIndex
+            val restoring = !fragment.isVisible && b == targetIndex
+            if (minimizing || restoring) {
+                val activity = fragment.activity as? MainActivity
+                if (activity != null) {
+                    val rerun = {
+                        genieSkip = true
+                        try {
+                            f(uIFragment, taskBarAdapter)
+                        } finally {
+                            genieSkip = false
+                        }
+                    }
+                    val started =
+                        if (minimizing) MiDeskGenie.minimize(fragment, genieKey, activity, rerun)
+                        else MiDeskGenie.restore(fragment, genieKey, activity, rerun)
+                    if (started) return
+                }
+            }
+        }
         val event = if (b != targetIndex) {
             if (!fragment.isVisible) {
                 e(f4881d ?: return, fragment)

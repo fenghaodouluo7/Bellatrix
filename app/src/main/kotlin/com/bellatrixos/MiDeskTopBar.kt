@@ -669,23 +669,11 @@ object MiDeskTopBar {
 
     /** The menu bar's drawn Wi-Fi fan: three arcs over a dot. */
     private class WifiIcon(context: Context) : View(context) {
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val glyph = WifiFanDrawable(0xFF1D1D1F.toInt())
 
         override fun onDraw(canvas: Canvas) {
-            val w = width.toFloat()
-            val h = height.toFloat()
-            paint.color = 0xFF1D1D1F.toInt()
-            paint.style = Paint.Style.STROKE
-            paint.strokeWidth = h * 0.10f
-            paint.strokeCap = Paint.Cap.ROUND
-            val cx = w / 2f
-            val cy = h * 1.02f
-            for (i in 0..2) {
-                val radius = h * (0.86f - i * 0.26f)
-                canvas.drawArc(cx - radius, cy - radius, cx + radius, cy + radius, 225f, 90f, false, paint)
-            }
-            paint.style = Paint.Style.FILL
-            canvas.drawCircle(cx, h * 0.86f, h * 0.10f, paint)
+            glyph.setBounds(0, 0, width, height)
+            glyph.draw(canvas)
         }
     }
 

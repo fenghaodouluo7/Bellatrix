@@ -1687,12 +1687,27 @@ class MainActivity : AppCompatActivity(), MainActivityIn, OnVolumeChangeListener
         }
     }
 
+    @Volatile private var genieRestoring = false
+
     override fun p(fragment: UIFragment?) {
         val uIFragment = fragment ?: return
         val taskBarAdapter = this.t0
         val removing = fragmentBool(uIFragment, "G")
         if (!uIFragment.isAdded || removing) {
             return
+        }
+        val genieKey = Windows.taskTag(uIFragment) ?: ""
+        if (!genieRestoring && genieKey.isNotEmpty() && !uIFragment.isVisible) {
+            val started =
+                com.bellatrixos.MiDeskGenie.restore(uIFragment, genieKey, this) {
+                    genieRestoring = true
+                    try {
+                        p(fragment)
+                    } finally {
+                        genieRestoring = false
+                    }
+                }
+            if (started) return
         }
         val idx = TaskBarDB.a(Windows.taskTag(uIFragment) ?: "")
         val visible = if (fragmentBool(uIFragment, "t")) true else uIFragment.isVisible
