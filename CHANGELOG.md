@@ -29,6 +29,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Bel
 - The Control Centre stays in sync with the system: the Wi-Fi and Bluetooth rows follow their change broadcasts (a toggle flipped from Settings, a tile or the shell is reflected), and the media card shows the current track (`title — artist`) from the active media session when notification access is granted, updating with metadata and playback changes.
 
 ### Improved
+- The menu bar background is fully transparent so the wallpaper shows through behind it (macOS menu-bar glass), while the items keep their dark ink.
 - Windows minimise and restore with the macOS Genie effect: the window content is captured and warped into (or out of) its Dock icon along the "lamp" curve ported from the ZenDesktop macOS Minimize Animation sources (450 ms, 32×32 mesh via Canvas.drawBitmapMesh); the real hide/show runs when the warp finishes, with the stock window animation skipped so no second transition plays.
 - The control centre's Wi-Fi row uses a drawn fan glyph (two arcs over a dot) instead of a ring character; the glyph is fitted to the icon's shorter side so it never clips.
 - The Control Centre wears a liquid-glass surface: clearer translucent gradient fills with a bright white rim, a top sheen and a soft bottom shade (the panel, pills, media card, quick buttons and sliders), the round toggle icons are radial blue glass balls with a light stroke, and the sliders have white glass knobs over a translucent track. The battery percentage in the menu bar sits right beside the battery icon.

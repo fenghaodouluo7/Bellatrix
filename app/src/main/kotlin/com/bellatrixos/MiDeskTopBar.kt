@@ -459,7 +459,9 @@ object MiDeskTopBar {
                 tag = TAG
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setBackgroundColor(0xD9F2F2F7.toInt())
+                // MiDesk: the top bar is glass — fully transparent so the wallpaper shows
+                // through, like the macOS menu bar. The items keep their dark ink.
+                setBackgroundColor(android.graphics.Color.TRANSPARENT)
                 setPadding(px(12), 0, px(12), 0)
                 layoutParams =
                     ConstraintLayout.LayoutParams(
