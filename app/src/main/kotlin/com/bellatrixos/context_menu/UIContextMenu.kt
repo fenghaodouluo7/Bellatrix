@@ -185,9 +185,10 @@ class UIContextMenu(context: Context) : PopupWindow(context) {
             var y = loc[1] - (density * 6f).toInt()
             if (y + sh > dm.heightPixels) y = (dm.heightPixels - sh).coerceAtLeast(0)
             if (y < 0) y = 0
-            // Anchor on the menu's own content view (activity token): a view inside the
-            // main popup has the popup's token, which some Android versions reject here.
-            win.showAtLocation(b, Gravity.TOP or Gravity.START, x, y)
+            // The main popup's own token (contentView / row) is not valid for another window
+            // (BadTokenException), so anchor the submenu on the activity's decor view.
+            val host = (f4744a as? android.app.Activity)?.window?.decorView ?: b
+            win.showAtLocation(host, Gravity.TOP or Gravity.START, x, y)
             subWindow = win
             row.isActivated = true
             subRow = row
