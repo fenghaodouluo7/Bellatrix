@@ -165,6 +165,10 @@ class UIContextMenu(context: Context) : PopupWindow(context) {
         rv.layoutManager = LinearLayoutManager(ctx, 1, false)
         rv.adapter = MenuAdapter(subItems, true)
         val win = PopupWindow(view, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, false)
+        // Same window type as the main popup, so the submenu is stacked ABOVE it: a plain
+        // APPLICATION_PANEL submenu ended up below the main SUB_PANEL window and never
+        // received touches (the main popup consumed them as outside touches and dismissed).
+        win.windowLayoutType = 1002
         win.isOutsideTouchable = false
         win.isFocusable = false
         win.elevation = 14.0f
