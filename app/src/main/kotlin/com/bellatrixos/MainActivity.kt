@@ -1493,6 +1493,10 @@ class MainActivity : AppCompatActivity(), MainActivityIn, OnVolumeChangeListener
         if (MiDeskTopBar.isAttached) com.bellatrixos.ui.showStatusBar(this, false)
         // The Dock's divider and recent-apps section follow whatever was opened last; re-attach on every resume.
         MiDeskDockRecents.attach(this)
+        // Files dragged onto the desktop (e.g. out of a WeChat window) and files placed in
+        // Bellatrix/Desktop show up as desktop icons.
+        MiDeskDeskDrop.attach(this)
+        MiDeskDeskDrop.sync(this)
         val wallpaperVideoManager = this.l1
         wallpaperVideoManager?.a()
     }

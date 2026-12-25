@@ -120,7 +120,13 @@ class DesktopAdapter(@JvmField val x: Context) : RecyclerView.Adapter<DesktopAda
                 when (type) {
                     0 -> u.setImageResource(R.drawable.img_this_pc)
                     1 -> IconEngine.b(context).c(data.orEmpty(), g(u))
-                    3 -> u.setImageResource(R.drawable.img_folder_default)
+                    3 -> {
+                        // A desktop file from Bellatrix/Desktop: folders keep the folder icon, files
+                        // show the icon of their kind (txt, pdf, zip, video, ...).
+                        val path = data
+                        val isFolder = path != null && java.io.File(path).isDirectory
+                        u.setImageResource(if (isFolder) R.drawable.img_folder_default else com.bellatrixos.windows.files.FileExtensions.e(name))
+                    }
                     else -> u.setImageResource(FileExtensions.e(name))
                 }
             } else {

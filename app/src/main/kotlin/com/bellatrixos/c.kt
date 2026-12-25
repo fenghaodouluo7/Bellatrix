@@ -178,6 +178,7 @@ class c(@JvmField val v: MainActivity, @JvmField val u: Int) : Runnable {
                 }
                 desktopAdapter2.A = e(mainActivity4)
                 desktopAdapter2.C = e(mainActivity4)
+                MiDeskDeskDrop.sync(mainActivity5)
             }
         }
     }
