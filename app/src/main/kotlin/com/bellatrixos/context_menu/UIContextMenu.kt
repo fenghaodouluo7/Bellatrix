@@ -140,6 +140,7 @@ class UIContextMenu(context: Context) : PopupWindow(context) {
     }
 
     private fun onMainItemClick(item: UIMenuItem, row: View) {
+        android.util.Log.d("midesk_menu", "main click id=${item.b} text=${item.c}")
         val sub = item.submenu
         if (sub != null && sub.isNotEmpty()) {
             showSubmenu(row, sub)
@@ -150,6 +151,7 @@ class UIContextMenu(context: Context) : PopupWindow(context) {
     }
 
     private fun onSubItemClick(item: UIMenuItem, row: View) {
+        android.util.Log.d("midesk_menu", "sub click id=${item.b} text=${item.c}")
         c?.f(row, item.b)
         dismiss()
     }
@@ -192,6 +194,7 @@ class UIContextMenu(context: Context) : PopupWindow(context) {
             subWindow = win
             row.isActivated = true
             subRow = row
+            android.util.Log.d("midesk_menu", "submenu shown at $x,$y size ${sw}x$sh")
         } catch (t: Throwable) {
             android.util.Log.d("midesk_menu", "submenu failed: " + t)
             subWindow = null
