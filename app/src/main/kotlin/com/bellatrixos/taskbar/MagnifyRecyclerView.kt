@@ -77,15 +77,31 @@ class MagnifyRecyclerView @JvmOverloads constructor(
         return super.dispatchHoverEvent(event)
     }
 
+    /**
+     * The macOS Dock's swell curve (macos-web DockItem.svelte / real Dock): points at
+     * distance 0, ½·limit, 0.8·limit and limit map to ×2.0, ×1.414, ×1.1 and ×1.0,
+     * linearly between them; limit = six icon widths.
+     */
+    private fun magnifyScale(distance: Float, limit: Float): Float {
+        val t = distance / limit
+        return when {
+            t >= 1f -> 1f
+            t >= 0.8f -> 1.1f - 0.1f * (t - 0.8f) / 0.2f
+            t >= 0.5f -> 1.414f - 0.314f * (t - 0.5f) / 0.3f
+            else -> 2.0f - 0.586f * t / 0.5f
+        }
+    }
+
     private fun magnify(x: Float) {
-        val radius = 110f * resources.displayMetrics.density
+        val iconSize = resources.getDimension(R.dimen.taskbar_app_size)
+        val limit = iconSize * 6f
         var peak: View? = null
         var peakX = 0f
         for (i in 0 until childCount) {
             val child = getChildAt(i)
             val center = (child.left + child.right) / 2f
             val distance = kotlin.math.abs(x - center)
-            val scale = if (distance < radius) 1f + 0.55f * (1f - distance / radius) else 1f
+            val scale = magnifyScale(distance, limit)
             child.pivotX = child.width / 2f
             child.pivotY = child.height.toFloat() // grow upward from the Dock's floor
             child.scaleX = scale // track the pointer directly while it moves
@@ -105,7 +121,7 @@ class MagnifyRecyclerView @JvmOverloads constructor(
                 val siblingRight = sibling.right - left
                 val center = siblingLeft + sibling.width / 2f
                 val distance = kotlin.math.abs(x - center)
-                val scale = if (distance < radius) 1f + 0.55f * (1f - distance / radius) else 1f
+                val scale = magnifyScale(distance, limit)
                 sibling.pivotX = sibling.width / 2f
                 sibling.pivotY = sibling.height.toFloat()
                 sibling.scaleX = scale

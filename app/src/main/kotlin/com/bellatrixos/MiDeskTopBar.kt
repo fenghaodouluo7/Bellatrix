@@ -53,7 +53,8 @@ import java.util.Locale
  */
 object MiDeskTopBar {
     private const val TAG = "midesk_top_bar"
-    private const val BAR_HEIGHT_DP = 24
+    // macOS menu bar is 28.8 px; 28 dp on the tablet reads the same proportion.
+    private const val BAR_HEIGHT_DP = 28
 
     /** Set once the bar is on screen; the launcher's own code shows the status bar again on resume and focus. */
     @Volatile

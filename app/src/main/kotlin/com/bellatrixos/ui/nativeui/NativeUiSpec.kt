@@ -311,14 +311,14 @@ object NativeUiSpec {
         match = ["id:main_view_explorer"]
         description = "MiDesk: round the file manager's corners and clip its content"
         background = "#E8E8E8"
-        radius = 16
+        radius = 12
 
         [[rule]]
         surface = ["window"]
         match = ["id:main_view_settings"]
         description = "MiDesk: round the Settings window's corners and clip its content"
         background = "#F3F3F3"
-        radius = 16
+        radius = 12
 
         [[rule]]
         surface = ["window"]
@@ -327,21 +327,21 @@ object NativeUiSpec {
         background = "#F3F3F3"
         border = "#D6D6D6"
         border-width = 1
-        radius = 16
+        radius = 12
 
         [[rule]]
         surface = ["window"]
         match = ["id:main_view_br"]
         description = "MiDesk: round the browser window's corners and clip its content"
         background = "#E8E8E8"
-        radius = 16
+        radius = 12
 
         [[rule]]
         surface = ["window"]
         match = ["id:main_view_img"]
         description = "MiDesk: round the viewer and music windows' corners and clip their content"
         background = "#F3F3F3"
-        radius = 16
+        radius = 12
 
         # --- Window geometry -----------------------------------------------------
 

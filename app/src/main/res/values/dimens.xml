@@ -87,7 +87,7 @@
     <dimen name="app_titlebar_height">38.0dp</dimen>
     <dimen name="app_window_margin">7.0dp</dimen>
     <dimen name="app_window_margin_bottom">0.0dp</dimen>
-    <dimen name="app_window_radius">16.0dp</dimen>
+    <dimen name="app_window_radius">12.0dp</dimen>
     <dimen name="appcompat_dialog_background_inset">16.0dp</dimen>
     <dimen name="browser_actions_context_menu_max_width">500.0dp</dimen>
     <dimen name="browser_actions_context_menu_min_padding">20.0dp</dimen>
