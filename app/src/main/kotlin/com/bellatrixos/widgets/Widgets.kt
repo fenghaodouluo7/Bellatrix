@@ -743,10 +743,13 @@ class FloatingLayout @JvmOverloads constructor(c: Context, a: AttributeSet? = nu
         if (style == 0 && com.bellatrixos.variables.Global.f4836a == 1) {
             I.setStroke(G, 0)
         } else {
-            I.setStroke(G, E)
+            I.setStroke(G, if (B) E else inactiveStroke())
         }
         invalidate()
     }
+
+    /** MiDesk: an unfocused window gets a fainter rim, like an inactive macOS window. */
+    private fun inactiveStroke(): Int = (E and 0x00FFFFFF) or 0x33000000
 
     fun setBlurEnabled(enabled: Boolean) {
         setWillNotDraw(!enabled)
@@ -754,7 +757,15 @@ class FloatingLayout @JvmOverloads constructor(c: Context, a: AttributeSet? = nu
         invalidate()
     }
 
-    fun setFocusState(focused: Boolean) { B = focused }
+    fun setFocusState(focused: Boolean) {
+        if (B == focused) return
+        B = focused
+        // MiDesk: the focused window keeps the crisp rim; an unfocused window dims its rim,
+        // and NativeUiLook repaints its title text and traffic lights grey (see applyTo).
+        I.setStroke(G, if (focused) E else inactiveStroke())
+        invalidate()
+        runCatching { com.bellatrixos.ui.nativeui.NativeUiLook.reapplyWindow(this) }
+    }
     fun setOnFocusListener(listener: OnAppFocusListener?) { C = listener }
     fun setOnWindowTapListener(listener: OnWindowTapListener?) { D = listener }
 }

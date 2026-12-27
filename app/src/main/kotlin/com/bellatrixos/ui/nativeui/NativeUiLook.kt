@@ -211,6 +211,27 @@ object NativeUiLook {
         for ((root, entry) in entries()) apply(root, entry.surface ?: entry.activity?.let(::surfaceOf))
     }
 
+    /** Re-applies one window's chrome after its focus state changed (focused / unfocused). */
+    fun reapplyWindow(root: View) {
+        applyTree(root, "window")
+    }
+
+    /** MiDesk: an unfocused window shows a lighter title and grey traffic lights. */
+    private fun windowFocused(view: View): Boolean {
+        var node: android.view.ViewParent? = view.parent
+        while (node != null) {
+            if (node is com.bellatrixos.widgets.FloatingLayout) return node.B
+            node = node.getParent()
+        }
+        return true
+    }
+
+    private fun isTrafficLight(id: String?): Boolean =
+        id == "btn_close" || id == "btn_minimize" || id == "btn_resize"
+
+    private val INACTIVE_TITLE = 0xFF8A8A8E.toInt()
+    private val INACTIVE_DOT = 0xFFB6B6B7.toInt()
+
     /** Drops Lua-added rules and hooks so a deleted script restores Bellatrix's own look. */
     fun clearScript() {
         if (scriptRules.isEmpty() && hooks.isEmpty() && directOriginals.isEmpty() && directAdapters.isEmpty()) return
@@ -425,7 +446,8 @@ object NativeUiLook {
         val rules = spec.rules + scriptRules
         val indices = rules.indices.filter { rules[it].matches(surface, id, cls, text) }
         val matchedHooks = hooks.filter { (it.surface == "all" || it.surface == surface) && it.selector.matches(surface, id, cls, text) }
-        val signature = "${rules.hashCode()}:$surface:${indices.joinToString(",")}:${hooks.indexOf(matchedHooks.firstOrNull())}:${matchedHooks.size}"
+        val focusKey = if (surface == "window") windowFocused(view) else true
+        val signature = "${rules.hashCode()}:$surface:${indices.joinToString(",")}:${hooks.indexOf(matchedHooks.firstOrNull())}:${matchedHooks.size}:$focusKey"
         val original = view.getTag(R.id.native_ui_original) as? Original
 
         if (indices.isEmpty() && matchedHooks.isEmpty()) {
@@ -519,7 +541,12 @@ object NativeUiLook {
         props["min-height"]?.let { dim(it, view, axis = false)?.let(view::setMinimumHeight) }
 
         if (view is TextView) {
-            props["text-color"]?.let { color(it, palette)?.let { argb -> view.setTextColor(argb.toInt()) } }
+            props["text-color"]?.let { color(it, palette)?.let { argb ->
+                val ink =
+                    if (surface == "window" && id == "title" && !windowFocused(view)) INACTIVE_TITLE
+                    else argb.toInt()
+                view.setTextColor(ink)
+            } }
             props["hint-color"]?.let { color(it, palette)?.let { argb -> view.setHintTextColor(argb.toInt()) } }
             props["text-size"]?.let { value ->
                 NativeUiSpec.Dim.of(value)?.let { d ->
@@ -552,8 +579,10 @@ object NativeUiLook {
                 view.clearColorFilter()
             } else {
                 tintColor?.let {
+                    val dimmed = surface == "window" && isTrafficLight(id) && !windowFocused(view)
+                    val dot = if (dimmed) INACTIVE_DOT else it.toInt()
                     view.imageTintList = null
-                    view.setColorFilter(it.toInt(), PorterDuff.Mode.SRC_IN)
+                    view.setColorFilter(dot, PorterDuff.Mode.SRC_IN)
                 }
             }
             props["icon-size"]?.let { value ->
