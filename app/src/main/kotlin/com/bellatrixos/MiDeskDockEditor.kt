@@ -47,6 +47,11 @@ object MiDeskDockEditor {
         }
         // Anything already pinned stays listed even if it is not in the Start Menu right now.
         adapter.D.forEach { item -> add(item.a(), null) }
+        // The shell's own windows stay listable even if the Start Menu's list does not carry
+        // one of them right now, so un-pinning Files or Settings can always be undone here.
+        for (key in arrayOf("UIExplorer", "UISettings", "UITerminal", "UINotepad", "UIBrowser", "UIPhotos", "UIMusic", "UIVideo")) {
+            add(key, null)
+        }
         // Every launchable Android app, read straight from the package manager so the list is
         // complete even before the Start Menu has finished loading.
         runCatching {
