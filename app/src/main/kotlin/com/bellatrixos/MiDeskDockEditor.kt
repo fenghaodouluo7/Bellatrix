@@ -19,7 +19,12 @@ object MiDeskDockEditor {
 
         fun add(key: String, label: String?) {
             if (key.isBlank()) return
-            labelsByKey.putIfAbsent(key, label?.takeIf { it.isNotBlank() } ?: AppsDatabase.a(activity, key))
+            labelsByKey.putIfAbsent(
+                key,
+                label?.takeIf { it.isNotBlank() }
+                    ?: MiDeskNames.label(activity, key)
+                    ?: AppsDatabase.a(activity, key),
+            )
         }
 
         // Every app in the Start Menu: Bellatrix windows, Android apps and Linux apps.

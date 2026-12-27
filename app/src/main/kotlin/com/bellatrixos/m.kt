@@ -54,7 +54,8 @@ class m(@JvmField val f4767a: Any) :
         val uIContextMenu = mainActivity.i0 ?: return
         val arrayList = uIContextMenu.f4745d
         arrayList.clear()
-        var strA2 = AppsDatabase.a(strA)
+        // MiDesk: our own windows (UIExplorer…) get their localised name, not the raw key.
+        var strA2 = MiDeskNames.label(act, strA) ?: AppsDatabase.a(strA)
         if (strA2 == act.getString(R.string.app_default_title)) {
             strA2 = act.getString(R.string.context_menu_open)
         }
