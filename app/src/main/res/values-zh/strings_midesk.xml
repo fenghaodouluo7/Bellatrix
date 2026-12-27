@@ -51,6 +51,13 @@
     <string name="midesk_name_installer">安装器</string>
     <string name="midesk_name_voice">语音</string>
     <string name="midesk_name_linux_window">Linux 终端</string>
+    <string name="midesk_dock_rearrange">重新排列</string>
+    <string name="midesk_dock_unpin">从 Dock 移除</string>
+    <string name="midesk_dock_pin">在 Dock 中保留</string>
+    <string name="midesk_dock_app_settings">应用设置</string>
+    <string name="midesk_dock_edit_hint">点按应用，在 Dock 中显示或隐藏</string>
+    <string name="midesk_btn_cancel">取消</string>
+    <string name="midesk_btn_done">完成</string>
     <string name="midesk_cc_volume">声音</string>
     <string name="midesk_cc_on">打开</string>
     <string name="midesk_cc_off">关闭</string>

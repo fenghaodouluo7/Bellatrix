@@ -51,6 +51,13 @@
     <string name="midesk_name_installer">Installer</string>
     <string name="midesk_name_voice">Voice</string>
     <string name="midesk_name_linux_window">Linux Terminal</string>
+    <string name="midesk_dock_rearrange">Rearrange</string>
+    <string name="midesk_dock_unpin">Remove from Dock</string>
+    <string name="midesk_dock_pin">Keep in Dock</string>
+    <string name="midesk_dock_app_settings">App Settings</string>
+    <string name="midesk_dock_edit_hint">Click an app to show or hide it in the Dock</string>
+    <string name="midesk_btn_cancel">Cancel</string>
+    <string name="midesk_btn_done">Done</string>
     <string name="midesk_cc_volume">Sound</string>
     <string name="midesk_cc_on">On</string>
     <string name="midesk_cc_off">Off</string>

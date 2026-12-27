@@ -51,6 +51,13 @@
     <string name="midesk_name_installer">Penginstal</string>
     <string name="midesk_name_voice">Suara</string>
     <string name="midesk_name_linux_window">Terminal Linux</string>
+    <string name="midesk_dock_rearrange">Susun ulang</string>
+    <string name="midesk_dock_unpin">Hapus dari Dock</string>
+    <string name="midesk_dock_pin">Simpan di Dock</string>
+    <string name="midesk_dock_app_settings">Pengaturan aplikasi</string>
+    <string name="midesk_dock_edit_hint">Ketuk aplikasi untuk menampilkan atau menyembunyikannya di Dock</string>
+    <string name="midesk_btn_cancel">Batal</string>
+    <string name="midesk_btn_done">Selesai</string>
     <string name="midesk_cc_volume">Suara</string>
     <string name="midesk_cc_on">Aktif</string>
     <string name="midesk_cc_off">Nonaktif</string>

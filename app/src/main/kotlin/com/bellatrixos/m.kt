@@ -64,7 +64,7 @@ class m(@JvmField val f4767a: Any) :
         arrayList.add(
             UIMenuItem(
                 0, 18, R.drawable.menu_ic_rearrange_20_regular,
-                act.getString(R.string.context_menu_rearrange)
+                act.getString(R.string.midesk_dock_rearrange)
             )
         )
         arrayList.add(
@@ -77,7 +77,7 @@ class m(@JvmField val f4767a: Any) :
             arrayList.add(
                 UIMenuItem(
                     0, 15, R.drawable.menu_ic_settings_20_regular,
-                    act.getString(R.string.context_menu_app_settings)
+                    act.getString(R.string.midesk_dock_app_settings)
                 )
             )
         }
@@ -86,12 +86,12 @@ class m(@JvmField val f4767a: Any) :
             if (zH) {
                 UIMenuItem(
                     0, 17, R.drawable.menu_ic_pin_off_20_regular,
-                    act.getString(R.string.context_menu_unpin_from_taskbar)
+                    act.getString(R.string.midesk_dock_unpin)
                 )
             } else {
                 UIMenuItem(
                     0, 16, R.drawable.menu_ic_pin_20_regular,
-                    act.getString(R.string.context_menu_pin_to_taskbar)
+                    act.getString(R.string.midesk_dock_pin)
                 )
             }
         )
