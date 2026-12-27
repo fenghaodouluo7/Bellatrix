@@ -346,10 +346,26 @@ object WindowSize {
         var offsetY = 0.0f
         var lastX = 0.0f
         var lastY = 0.0f
+        // MiDesk: a double tap on the title bar zooms the window (maximise / restore), like macOS.
+        var zoomDown = 0L
+        var zoomX = 0f
+        var zoomY = 0f
+        var zoomSwallow = false
         val listener = object : View.OnTouchListener {
             override fun onTouch(v: View, event: MotionEvent): Boolean {
                 when (event.action) {
                     MotionEvent.ACTION_DOWN -> {
+                        if (zoomSwallow) return true
+                        val now = event.eventTime
+                        if (now - zoomDown in 1L..300L && abs(event.rawX - zoomX) <= 24f && abs(event.rawY - zoomY) <= 24f) {
+                            zoomSwallow = true
+                            zoomDown = 0L
+                            c(window)
+                            return true
+                        }
+                        zoomDown = now
+                        zoomX = event.rawX
+                        zoomY = event.rawY
                         if (!fragment.f0()) {
                             view.bringToFront()
                             fragment.setWindowFocused(true)
@@ -362,6 +378,7 @@ object WindowSize {
                         return true
                     }
                     MotionEvent.ACTION_MOVE -> {
+                        if (zoomSwallow) return true
                         if (window.c == 0) {
                             val dx = event.rawX - lastX
                             val dy = event.rawY - lastY
@@ -377,6 +394,10 @@ object WindowSize {
                         return true
                     }
                     MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        if (zoomSwallow) {
+                            zoomSwallow = false
+                            return true
+                        }
                         var y = event.rawY - offsetY
                         if (y < 0.0f) y = 0.0f
                         if (y > f4873e) y = f4874f

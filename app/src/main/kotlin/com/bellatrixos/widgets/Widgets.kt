@@ -713,7 +713,99 @@ class FloatingLayout @JvmOverloads constructor(c: Context, a: AttributeSet? = nu
         super.dispatchDraw(canvas)
     }
 
+    // MiDesk: drag the left/right/bottom edges (or a bottom corner) to resize, the way a
+    // macOS window resizes from its frame. The top strip stays the title bar's drag handle.
+    private val edgeZone = 12f * resources.displayMetrics.density
+    private var resizeMask = 0
+    private var resizeDownX = 0f
+    private var resizeDownY = 0f
+    private var resizeW = 0
+    private var resizeH = 0
+    private var resizeX = 0f
+    private var resizeY = 0f
+    private var resizeMinW = 1
+    private var resizeMinH = 1
+
+    /** Only a floating window (positive size) resizes; a maximised one is MATCH_PARENT (-1). */
+    private fun canEdgeResize(): Boolean {
+        val win = parent as? View ?: return false
+        val lp = win.layoutParams ?: return false
+        return lp.width > 0 && lp.height > 0
+    }
+
+    private fun edgeMaskAt(x: Float, y: Float): Int {
+        var mask = 0
+        if (x <= edgeZone) mask = mask or 1
+        if (x >= width - edgeZone) mask = mask or 4
+        if (y >= height - edgeZone) mask = mask or 8
+        return mask
+    }
+
+    private fun beginResize(mask: Int, rawX: Float, rawY: Float) {
+        val win = parent as? View ?: return
+        resizeMask = mask
+        resizeDownX = rawX
+        resizeDownY = rawY
+        resizeW = win.width
+        resizeH = win.height
+        resizeX = win.x
+        resizeY = win.y
+        val lw = com.bellatrixos.windows.WindowSize.f4871a.let { if (it > 0) it else resources.displayMetrics.widthPixels }
+        val lh = com.bellatrixos.windows.WindowSize.b.let { if (it > 0) it else resources.displayMetrics.heightPixels }
+        resizeMinW = minOf(resizeW, (lw * 0.44f).toInt()).coerceAtLeast(1)
+        resizeMinH = minOf(resizeH, (lh * 0.54f).toInt()).coerceAtLeast(1)
+        if (!B) C?.a()
+    }
+
+    private fun applyResize(rawX: Float, rawY: Float) {
+        val win = parent as? View ?: return
+        val dx = (rawX - resizeDownX).toInt()
+        val dy = (rawY - resizeDownY).toInt()
+        var w = resizeW
+        var h = resizeH
+        var x = resizeX
+        if (resizeMask and 1 != 0) {
+            w = (resizeW - dx).coerceAtLeast(resizeMinW)
+            x = resizeX + (resizeW - w)
+            if (x < 0f) {
+                w = (w + x).toInt().coerceAtLeast(1)
+                x = 0f
+            }
+        }
+        if (resizeMask and 4 != 0) w = (resizeW + dx).coerceAtLeast(resizeMinW)
+        if (resizeMask and 8 != 0) h = (resizeH + dy).coerceAtLeast(resizeMinH)
+        val lp = win.layoutParams ?: return
+        lp.width = w
+        lp.height = h
+        win.layoutParams = lp
+        win.x = x
+        win.y = resizeY
+        y = x
+        z = resizeY
+        invalidate()
+    }
+
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (resizeMask != 0) {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_MOVE -> {
+                    applyResize(event.rawX, event.rawY)
+                    return true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    resizeMask = 0
+                    return true
+                }
+                else -> return true
+            }
+        }
+        if (event.actionMasked == MotionEvent.ACTION_DOWN && canEdgeResize()) {
+            val mask = edgeMaskAt(event.x, event.y)
+            if (mask != 0) {
+                beginResize(mask, event.rawX, event.rawY)
+                return true
+            }
+        }
         // Any press restores focus, including the titlebar band. Limiting this to
         // the content area left an unfocused window unable to be dragged or resized.
         if (!B && event.action == MotionEvent.ACTION_DOWN) C?.a()
