@@ -115,6 +115,13 @@ object MiDeskControlCenter {
                     activity.startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
             },
+            LinearLayout.LayoutParams(0, px(62), 1f).apply { marginStart = px(4); marginEnd = px(4) },
+        )
+        quick.addView(
+            roundButton(activity, px, "▤", activity.getString(R.string.midesk_cc_mission)) {
+                popup?.dismiss()
+                MiDeskMissionControl.toggle(activity)
+            },
             LinearLayout.LayoutParams(0, px(62), 1f).apply { marginStart = px(4) },
         )
         panel.addView(quick, matchWrap)

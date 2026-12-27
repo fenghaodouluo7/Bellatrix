@@ -41,6 +41,7 @@
     <string name="midesk_cc_screenshot">Captura</string>
     <string name="midesk_cc_lock">Bloquear</string>
     <string name="midesk_cc_display">Pantalla</string>
+    <string name="midesk_cc_mission">Mission Control</string>
     <string name="midesk_cc_volume">Sonido</string>
     <string name="midesk_cc_on">Activado</string>
     <string name="midesk_cc_off">Desactivado</string>

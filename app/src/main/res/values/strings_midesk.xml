@@ -41,6 +41,7 @@
     <string name="midesk_cc_screenshot">Screenshot</string>
     <string name="midesk_cc_lock">Lock</string>
     <string name="midesk_cc_display">Display</string>
+    <string name="midesk_cc_mission">Mission Control</string>
     <string name="midesk_cc_volume">Sound</string>
     <string name="midesk_cc_on">On</string>
     <string name="midesk_cc_off">Off</string>

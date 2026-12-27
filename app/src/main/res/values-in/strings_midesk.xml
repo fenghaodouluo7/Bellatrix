@@ -41,6 +41,7 @@
     <string name="midesk_cc_screenshot">Tangkapan layar</string>
     <string name="midesk_cc_lock">Kunci</string>
     <string name="midesk_cc_display">Tampilan</string>
+    <string name="midesk_cc_mission">Mission Control</string>
     <string name="midesk_cc_volume">Suara</string>
     <string name="midesk_cc_on">Aktif</string>
     <string name="midesk_cc_off">Nonaktif</string>
