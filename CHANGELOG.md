@@ -35,6 +35,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Bel
 - Dragging a window to a screen edge snaps it like macOS: the left or right edge fills that half of the window layer, the top edge maximises it.
 - Mission Control: a button in the control centre shows every open window as a thumbnail on a dimmed desktop; click one to bring it to the front (un-minimising it if needed).
 - Window switcher: hold Ctrl (or Meta) and tap Tab to walk the open windows in a centred overlay (Shift+Tab goes back); release Ctrl or press Enter to switch, Esc cancels.
+- Window opening and closing now match macOS: a new window scales and fades in over 300 ms with a sine ease-in-out, and closing plays the Genie warp to the Dock icon (the same warp as minimising).
 - The menu bar background is fully transparent so the wallpaper shows through behind it (macOS menu-bar glass), while the items keep their dark ink.
 - Windows minimise and restore with the macOS Genie effect: the window content is captured and warped into (or out of) its Dock icon along the "lamp" curve ported from the ZenDesktop macOS Minimize Animation sources (450 ms, 32×32 mesh via Canvas.drawBitmapMesh); the real hide/show runs when the warp finishes, with the stock window animation skipped so no second transition plays.
 - The control centre's Wi-Fi row uses a drawn fan glyph (two arcs over a dot) instead of a ring character; the glyph is fitted to the icon's shorter side so it never clips.

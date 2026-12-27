@@ -70,11 +70,30 @@ object Windows {
     fun close(uIFragment: UIFragment?, taskBarAdapter: TaskBarAdapter?) {
         val fragment = uIFragment ?: return
         val manager = f4881d ?: return
+        // MiDesk: closing plays the same Genie warp as minimising — the snapshot flies to
+        // the Dock icon while the real close runs underneath it.
+        if (!genieSkip && !fragment.isRemoving) {
+            val activity = fragment.activity as? MainActivity
+            val genieKey = taskTag(fragment) ?: ""
+            if (activity != null && genieKey.isNotEmpty()) {
+                val rerun = {
+                    genieSkip = true
+                    genieNoAnim = true
+                    try {
+                        close(uIFragment, taskBarAdapter)
+                    } finally {
+                        genieNoAnim = false
+                        genieSkip = false
+                    }
+                }
+                if (MiDeskGenie.minimize(fragment, genieKey, activity, rerun)) return
+            }
+        }
         if (f4882e === fragment) f4882e = null
         fragment.setWindowFocused(false)
         if (fragment.isAdded && !fragment.isRemoving) {
             val tx = manager.beginTransaction()
-            tx.setCustomAnimations(0, f4884h, 0, 0)
+            tx.setCustomAnimations(0, if (genieNoAnim) R.anim.midesk_noop else f4884h, 0, 0)
             tx.remove(fragment)
             i(manager, tx)
         }

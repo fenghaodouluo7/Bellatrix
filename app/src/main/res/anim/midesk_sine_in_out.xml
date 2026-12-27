@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MiDesk: sine ease-in-out (CSS cubic-bezier(0.37, 0, 0.63, 1)) for window transitions. -->
+<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:controlX1="0.37"
+    android:controlY1="0"
+    android:controlX2="0.63"
+    android:controlY2="1" />
