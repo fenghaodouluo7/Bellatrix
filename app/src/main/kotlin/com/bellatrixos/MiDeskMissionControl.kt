@@ -61,7 +61,10 @@ object MiDeskMissionControl {
         val cols = minOf(3, windows.size)
         val gap = px(22)
         val margin = px(40)
-        val tileW = ((screenW - margin * 2 - gap * (cols - 1)) / cols).coerceAtLeast(px(160))
+        // One window must not stretch to the full screen: macOS keeps every tile a
+        // sensible size and centres it, leaving the dimmed desktop visible around it.
+        val cell = ((screenW - margin * 2 - gap * (cols - 1)) / cols).coerceAtLeast(px(160))
+        val tileW = minOf(cell, px(360))
         val thumbH = (tileW * 0.62f).toInt()
 
         val grid = LinearLayout(activity).apply {
