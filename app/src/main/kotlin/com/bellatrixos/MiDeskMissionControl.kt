@@ -13,6 +13,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
 import androidx.constraintlayout.widget.ConstraintLayout
 import com.bellatrixos.windows.Windows
 
@@ -27,7 +28,7 @@ object MiDeskMissionControl {
 
     fun isOpen(): Boolean = overlay != null
 
-    fun toggle(activity: MainActivity) {
+    fun toggle(activity: AppCompatActivity) {
         if (overlay != null) close() else open(activity)
     }
 
@@ -39,7 +40,7 @@ object MiDeskMissionControl {
         bitmaps.clear()
     }
 
-    fun open(activity: MainActivity) {
+    fun open(activity: AppCompatActivity) {
         if (overlay != null) return
         val manager = Windows.f4881d ?: return
         val windows = manager.fragments.filterIsInstance<UIFragment>()
@@ -52,7 +53,7 @@ object MiDeskMissionControl {
         val screenW = activity.resources.displayMetrics.widthPixels
 
         val sheet = FrameLayout(activity).apply {
-            setBackgroundColor(0xB3000000)
+            setBackgroundColor(0xB3000000.toInt())
             isClickable = true
             setOnClickListener { close() }
         }
@@ -132,7 +133,7 @@ object MiDeskMissionControl {
     }
 
     /** Brings [fragment] to the front, un-hiding it if it was minimised, and focuses it. */
-    private fun select(activity: MainActivity, fragment: UIFragment) {
+    private fun select(activity: AppCompatActivity, fragment: UIFragment) {
         val manager = Windows.f4881d
         if (manager != null && fragment.isHidden) {
             Windows.genieNoAnim = true
