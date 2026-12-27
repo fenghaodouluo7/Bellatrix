@@ -42,6 +42,7 @@
     <string name="midesk_cc_lock">Bloquear</string>
     <string name="midesk_cc_display">Ecrã</string>
     <string name="midesk_cc_mission">Mission Control</string>
+    <string name="midesk_switcher_hint">Tab: janela seguinte · Ctrl ou Enter: mudar</string>
     <string name="midesk_cc_volume">Som</string>
     <string name="midesk_cc_on">Ligado</string>
     <string name="midesk_cc_off">Desligado</string>

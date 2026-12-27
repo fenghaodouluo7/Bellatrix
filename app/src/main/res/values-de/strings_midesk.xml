@@ -42,6 +42,7 @@
     <string name="midesk_cc_lock">Sperren</string>
     <string name="midesk_cc_display">Anzeige</string>
     <string name="midesk_cc_mission">Mission Control</string>
+    <string name="midesk_switcher_hint">Tab: nächstes Fenster · Ctrl oder Enter: wechseln</string>
     <string name="midesk_cc_volume">Ton</string>
     <string name="midesk_cc_on">Ein</string>
     <string name="midesk_cc_off">Aus</string>

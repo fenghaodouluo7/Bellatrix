@@ -42,6 +42,7 @@
     <string name="midesk_cc_lock">锁定</string>
     <string name="midesk_cc_display">显示</string>
     <string name="midesk_cc_mission">调度中心</string>
+    <string name="midesk_switcher_hint">Tab 切换 · 松开 Ctrl 或 Enter 确认</string>
     <string name="midesk_cc_volume">声音</string>
     <string name="midesk_cc_on">打开</string>
     <string name="midesk_cc_off">关闭</string>

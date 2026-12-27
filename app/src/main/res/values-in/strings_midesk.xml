@@ -42,6 +42,7 @@
     <string name="midesk_cc_lock">Kunci</string>
     <string name="midesk_cc_display">Tampilan</string>
     <string name="midesk_cc_mission">Mission Control</string>
+    <string name="midesk_switcher_hint">Tab: jendela berikutnya · Ctrl atau Enter: pindah</string>
     <string name="midesk_cc_volume">Suara</string>
     <string name="midesk_cc_on">Aktif</string>
     <string name="midesk_cc_off">Nonaktif</string>

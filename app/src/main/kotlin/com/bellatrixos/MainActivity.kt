@@ -1390,6 +1390,7 @@ class MainActivity : AppCompatActivity(), MainActivityIn, OnVolumeChangeListener
     // Lint flags super.dispatchKeyEvent: ComponentActivity marks its override @RestrictTo, but Activity's is public API.
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (com.bellatrixos.MiDeskSwitcher.handleKey(this, event)) return true
         if (GlobalKeys.dispatch(event)) return true
         val down = event.action == KeyEvent.ACTION_DOWN
         if (down) keyPressed(window.decorView)
