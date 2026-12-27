@@ -43,6 +43,14 @@
     <string name="midesk_cc_display">Tampilan</string>
     <string name="midesk_cc_mission">Mission Control</string>
     <string name="midesk_switcher_hint">Tab: jendela berikutnya · Ctrl atau Enter: pindah</string>
+    <string name="midesk_name_notepad">Catatan</string>
+    <string name="midesk_name_browser">Peramban</string>
+    <string name="midesk_name_photos">Foto</string>
+    <string name="midesk_name_music">Musik</string>
+    <string name="midesk_name_video">Video</string>
+    <string name="midesk_name_installer">Penginstal</string>
+    <string name="midesk_name_voice">Suara</string>
+    <string name="midesk_name_linux_window">Terminal Linux</string>
     <string name="midesk_cc_volume">Suara</string>
     <string name="midesk_cc_on">Aktif</string>
     <string name="midesk_cc_off">Nonaktif</string>

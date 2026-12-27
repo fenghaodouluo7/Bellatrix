@@ -146,6 +146,7 @@ object MiDeskDockRecents {
     }
 
     private fun labelOf(activity: MainActivity, key: String): String {
+        MiDeskNames.label(activity, key)?.let { return it }
         if (key.contains('.')) {
             runCatching {
                 val pm = activity.packageManager

@@ -43,6 +43,14 @@
     <string name="midesk_cc_display">Ecrã</string>
     <string name="midesk_cc_mission">Mission Control</string>
     <string name="midesk_switcher_hint">Tab: janela seguinte · Ctrl ou Enter: mudar</string>
+    <string name="midesk_name_notepad">Bloco de notas</string>
+    <string name="midesk_name_browser">Navegador</string>
+    <string name="midesk_name_photos">Fotos</string>
+    <string name="midesk_name_music">Música</string>
+    <string name="midesk_name_video">Vídeos</string>
+    <string name="midesk_name_installer">Instalador</string>
+    <string name="midesk_name_voice">Voz</string>
+    <string name="midesk_name_linux_window">Terminal Linux</string>
     <string name="midesk_cc_volume">Som</string>
     <string name="midesk_cc_on">Ligado</string>
     <string name="midesk_cc_off">Desligado</string>

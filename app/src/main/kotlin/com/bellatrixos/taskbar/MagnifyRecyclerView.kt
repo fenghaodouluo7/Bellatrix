@@ -180,7 +180,8 @@ class MagnifyRecyclerView @JvmOverloads constructor(
     private fun labelOf(tag: String): String {
         labels[tag]?.let { return it }
         val pretty =
-            runCatching {
+            com.bellatrixos.MiDeskNames.label(context, tag)
+                ?: runCatching {
                 val info = context.packageManager.getApplicationInfo(tag, 0)
                 context.packageManager.getApplicationLabel(info).toString()
             }.getOrNull()
