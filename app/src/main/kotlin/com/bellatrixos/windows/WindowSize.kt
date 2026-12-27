@@ -331,6 +331,25 @@ object WindowSize {
         }
     }
 
+    /** MiDesk: gives a floating window a snapped rectangle (left/right half of the screen). */
+    private fun snap(view: View, window: Window, x: Float, y: Float, width: Int, height: Int) {
+        if (width <= 0 || height <= 0) return
+        val lp = view.layoutParams ?: return
+        lp.width = width
+        lp.height = height
+        view.layoutParams = lp
+        view.x = x
+        view.y = y
+        window.f4868a = x
+        window.b = y
+        val floating = floatingIn(view)
+        if (floating != null) {
+            floating.y = x
+            floating.z = y
+            floating.invalidate()
+        }
+    }
+
     @JvmStatic
     fun e(
         view: View,
@@ -397,6 +416,29 @@ object WindowSize {
                         if (zoomSwallow) {
                             zoomSwallow = false
                             return true
+                        }
+                        // MiDesk: dragging to the screen edge snaps the window (macOS style):
+                        // left/right halves the window layer, top maximises it.
+                        if (event.action == MotionEvent.ACTION_UP) {
+                            val zone = 24f * view.resources.displayMetrics.density
+                            val loc = IntArray(2)
+                            (view.parent as? View)?.getLocationOnScreen(loc)
+                            if (event.rawY <= loc[1] + zone) {
+                                if (window.c != 0) c(window)
+                                return true
+                            }
+                            val layerW = f4871a
+                            val layerH = b
+                            if (layerW > 0 && layerH > 0) {
+                                if (event.rawX <= zone) {
+                                    snap(view, window, 0f, 0f, layerW / 2, layerH)
+                                    return true
+                                }
+                                if (event.rawX >= layerW - zone) {
+                                    snap(view, window, (layerW / 2).toFloat(), 0f, layerW / 2, layerH)
+                                    return true
+                                }
+                            }
                         }
                         var y = event.rawY - offsetY
                         if (y < 0.0f) y = 0.0f
